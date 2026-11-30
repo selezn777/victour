@@ -204,6 +204,8 @@ export function ClientsBoard({ clients, tourTitles }: { clients: CrmClient[]; to
         </span>
       </div>
 
+      <FunnelStats clients={clients} onPick={(reel) => { setStatus("all"); setQ(reel) }} />
+
       {/* Фильтры выпадающими списками (на телефоне - барабан) */}
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(3,minmax(0,220px))_1fr_auto]">
         <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Стадия" className={SELECT}>
@@ -263,6 +265,73 @@ export function ClientsBoard({ clients, tourTitles }: { clients: CrmClient[]; to
         ))}
       </datalist>
     </div>
+  )
+}
+
+// Воронка «рилс → комментарий/кодовое слово → разговор → бронь» (Виктор 2026-11-30:
+// «с одного рилса делать 100-200 продаж»). Источник берётся из строк заметки
+// «Источник: рилс «…» · слово «…» · дата», которые ставит импорт комментаторов.
+const SRC_RE = /Источник: рилс «([^»]*)» · (?:слово «([^»]*)»|вопрос)/g
+
+function FunnelStats({ clients, onPick }: { clients: CrmClient[]; onPick: (reel: string) => void }) {
+  const rows = useMemo(() => {
+    const by = new Map<string, { reel: string; words: Map<string, number>; leads: number; talk: number; booked: number; usd: number; lost: number }>()
+    for (const c of clients) {
+      const reels = new Map<string, string | undefined>()
+      for (const m of (c.note ?? "").matchAll(SRC_RE)) reels.set(m[1], m[2])
+      for (const [reel, word] of reels) {
+        const r = by.get(reel) ?? { reel, words: new Map(), leads: 0, talk: 0, booked: 0, usd: 0, lost: 0 }
+        r.leads++
+        if (word) r.words.set(word, (r.words.get(word) ?? 0) + 1)
+        if (c.status === "thinking" || c.status === "on_arrival") r.talk++
+        if (c.status === "booked") { r.booked++; r.usd += Number(c.price_usd) || 0 }
+        if (c.status === "lost") r.lost++
+        by.set(reel, r)
+      }
+    }
+    return [...by.values()].sort((a, b) => b.booked - a.booked || b.leads - a.leads)
+  }, [clients])
+  if (!rows.length) return null
+  const sum = (k: "leads" | "talk" | "booked" | "usd") => rows.reduce((s, r) => s + r[k], 0)
+  return (
+    <details className="rounded-md border border-border bg-card px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-semibold">
+        📈 Воронка рилсов: {sum("leads")} лидов → {sum("talk")} в разговоре → {sum("booked")} броней · ${Math.round(sum("usd"))}
+      </summary>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[520px] text-left">
+          <thead className="text-xs text-muted-foreground">
+            <tr>
+              <th className="py-1 pr-2 font-medium">Рилс · кодовые слова</th>
+              <th className="px-2 text-right font-medium">Лиды</th>
+              <th className="px-2 text-right font-medium">Разговор</th>
+              <th className="px-2 text-right font-medium">Брони</th>
+              <th className="px-2 text-right font-medium">Конв.</th>
+              <th className="pl-2 text-right font-medium">$</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.reel} className="border-t border-border/60">
+                <td className="py-1.5 pr-2">
+                  <button type="button" onClick={() => onPick(r.reel)} className="text-left hover:text-primary">
+                    {r.reel}
+                    <span className="ml-1 text-xs text-muted-foreground">
+                      {[...r.words].map(([w, n]) => `«${w}» ${n}`).join(", ")}
+                    </span>
+                  </button>
+                </td>
+                <td className="px-2 text-right tabular-nums">{r.leads}</td>
+                <td className="px-2 text-right tabular-nums">{r.talk}</td>
+                <td className="px-2 text-right font-semibold text-emerald-400 tabular-nums">{r.booked}</td>
+                <td className="px-2 text-right tabular-nums">{r.leads ? Math.round((r.booked / r.leads) * 100) : 0}%</td>
+                <td className="pl-2 text-right tabular-nums">{Math.round(r.usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   )
 }
 
