@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { buildNote, nowStamp, parseNote, stampRu } from "@/lib/crm-note"
 import { cn } from "@/lib/utils"
+import { ReceiptButton } from "@/components/admin/receipt-dialog"
 
 // CRM Виктора. 2026-11-10 (2-я итерация): «комментарии с датой, скругления как на сайте,
 // переключатели вверху не нравятся, фильтры старые/новые/срочные - в стиле рола
@@ -75,16 +76,29 @@ const ORDERS: { key: Order; label: string }[] = [
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())
 
-function contactHref(c: CrmClient): string | null {
-  const v = (c.contact ?? "").trim()
-  if (!v) return null
-  if (/^https?:\/\//.test(v)) return v
-  const phone = v.match(/\+?\d[\d\s()-]{7,}\d/)
-  if (c.channel === "whatsapp" && phone) return `https://wa.me/${phone[0].replace(/\D/g, "")}`
-  const nick = v.split(/[\s(,]/)[0].replace(/^@/, "")
-  if (c.channel === "instagram" && /^[\w.]+$/.test(nick)) return `https://instagram.com/${nick}`
-  if (c.channel === "telegram" && /^\w+$/.test(nick)) return `https://t.me/${nick}`
+/** Телефон из контакта или заметки (для WhatsApp и чека) */
+function phoneOf(c: CrmClient): string | null {
+  for (const v of [c.contact, c.note]) {
+    const m = (v ?? "").match(/\+?\d[\d\s()-]{8,}\d/)
+    if (m) return m[0].trim()
+  }
   return null
+}
+
+/** Кнопки «написать» в один тап: WhatsApp по номеру, директ инсты, Telegram */
+function contactLinks(c: CrmClient): { label: string; href: string; cls: string }[] {
+  const v = (c.contact ?? "").trim()
+  const out: { label: string; href: string; cls: string }[] = []
+  const phone = phoneOf(c)
+  const digits = phone?.replace(/\D/g, "")
+  const ig = v.match(/instagram\.com\/([\w.]+)/)?.[1] ?? (c.channel === "instagram" ? v.split(/[\s(,]/)[0].replace(/^@/, "") : "")
+  if (ig && /^[\w.]+$/.test(ig)) out.push({ label: "Instagram", href: `https://ig.me/m/${ig}`, cls: "text-pink-300" })
+  if (digits && digits.length >= 9) out.push({ label: "WhatsApp", href: `https://wa.me/${digits}`, cls: "text-emerald-300" })
+  const tg = v.match(/t\.me\/(\w+)/)?.[1] ?? (c.channel === "telegram" ? v.split(/[\s(,]/)[0].replace(/^@/, "") : "")
+  if (tg && /^\w{4,}$/.test(tg) && !/^\d+$/.test(tg)) out.push({ label: "Telegram", href: `https://t.me/${tg}`, cls: "text-sky-300" })
+  else if (c.channel === "telegram" && digits) out.push({ label: "Telegram", href: `https://t.me/+${digits}`, cls: "text-sky-300" })
+  if (!out.length && /^https?:\/\//.test(v)) out.push({ label: "Написать", href: v, cls: "" })
+  return out
 }
 
 function fmtDate(iso: string | null) {
@@ -260,7 +274,7 @@ function ClientCard({ c, tourTitles }: { c: CrmClient; tourTitles: string[] }) {
   const [showAll, setShowAll] = useState(false)
   const [copied, setCopied] = useState(false)
   const st = STATUSES.find((s) => s.key === c.status)!
-  const href = contactHref(c)
+  const links = contactLinks(c)
   const n = parseNote(c.note)
   const kind = KINDS.find((k) => k.key === kindOf(c))!
 
@@ -380,11 +394,15 @@ function ClientCard({ c, tourTitles }: { c: CrmClient; tourTitles: string[] }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {href && (
-          <a href={href} target="_blank" rel="noreferrer" className={cn(buttonVariants({ size: "sm", variant: "outline" }), "rounded-md")}>
-            Написать
+        {links.map((l) => (
+          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className={cn(buttonVariants({ size: "sm", variant: "outline" }), "rounded-md", l.cls)}>
+            {l.label}
           </a>
-        )}
+        ))}
+        <ReceiptButton
+          c={{ id: c.id, name: c.name, tour: c.tour, date_from: c.date_from, people: c.people, price_usd: c.price_usd, phone: phoneOf(c) }}
+          onIssued={(s) => patch({ note: buildNote({ ...n, comments: [...n.comments, { at: nowStamp(), text: s }] }) })}
+        />
         <Button size="sm" variant="outline" onClick={copy} className="rounded-md">
           <CopyIcon className="size-3.5" /> {copied ? "Скопировано" : "Агенту"}
         </Button>
