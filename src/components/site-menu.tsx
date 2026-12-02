@@ -97,6 +97,19 @@ export function SiteMenu({
               <span aria-hidden>→</span>
             </a>
           )}
+          {/* Виктор 02.12: яхта Marmoris - «наш очень важный продукт», своя кнопка */}
+          {(resort === "phuquoc" || !resort) && (
+            <a
+              href="/yacht"
+              className="mb-2 flex items-center justify-between rounded-2xl bg-[#0e4a5c] px-4 py-4 font-heading text-xl font-bold text-white shadow-[0_4px_0_#072a35] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
+            >
+              <span>
+                🛥 Яхта Marmoris
+                <span className="block text-sm font-medium opacity-85">закат, ужин и салют с моря</span>
+              </span>
+              <span aria-hidden>→</span>
+            </a>
+          )}
           {/* Групповые выезды пока только на Фукуоке */}
           {(resort === "phuquoc" || !resort) && (
             <Link href="/groups" className={ITEM}>
