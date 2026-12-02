@@ -63,8 +63,17 @@ export function TourFilmstrip({
   )
 }
 
-export function TourGridButton({ tours, onPick }: { tours: CatalogTour[]; onPick: (index: number) => void }) {
-  const [open, setOpen] = useState(false)
+export function TourGridButton({
+  tours,
+  onPick,
+  initialOpen = false,
+}: {
+  tours: CatalogTour[]
+  onPick: (index: number) => void
+  /** Виктор 02.12: при входе в «Туры» сначала полотно всех туров, карусель - после выбора */
+  initialOpen?: boolean
+}) {
+  const [open, setOpen] = useState(initialOpen)
 
   useEffect(() => {
     if (!open) return
@@ -94,7 +103,8 @@ export function TourGridButton({ tours, onPick }: { tours: CatalogTour[]; onPick
           role="dialog"
           aria-modal="true"
           aria-label="Все туры"
-          className="fixed inset-0 z-[100] flex flex-col bg-background"
+          // под шапкой сайта (z-40), чтобы меню и логотип оставались видны
+          className="fixed inset-x-0 top-(--site-header-h) bottom-0 z-30 flex flex-col bg-background"
         >
           <div className="flex items-center justify-between border-b px-4 py-3">
             <span className="font-heading text-lg font-semibold">Все туры · {tours.length}</span>
@@ -107,7 +117,7 @@ export function TourGridButton({ tours, onPick }: { tours: CatalogTour[]; onPick
               <XIcon className="size-5" />
             </button>
           </div>
-          <div className="grid flex-1 auto-rows-min grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid flex-1 auto-rows-min grid-cols-2 gap-2.5 overflow-y-auto overscroll-contain p-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {tours.map((t, i) => (
               <button
                 key={t.slug}

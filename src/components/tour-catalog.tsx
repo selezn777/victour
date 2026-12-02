@@ -73,7 +73,7 @@ export function TourCatalog({ tours: allTours }: { tours: CatalogTour[] }) {
           <TourCard key={tour.slug} tour={tour} fill position={{ index: i + 1, total: tours.length }} />
         ))}
       />
-      <TourGridButton tours={tours} onPick={(i) => swiperRef.current?.slideTo(i, 0)} />
+      <TourGridButton initialOpen tours={tours} onPick={(i) => swiperRef.current?.slideTo(i, 0)} />
       <TourFilmstrip tours={tours} active={active} onPick={(i) => swiperRef.current?.slideTo(i)} />
     </section>
   )
