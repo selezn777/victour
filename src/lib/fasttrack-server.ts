@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import { createClient } from "@supabase/supabase-js"
-import { findZone, ftDateRu, ftRub, quote, type FtBooking } from "@/lib/fasttrack"
+import { FT_CHILD_PRICE_USD, FT_PRICE_USD, findZone, ftDateRu, ftRub, quote, type FtBooking } from "@/lib/fasttrack"
 
 // Серверная часть фаст-трека: сообщение Виктору одним блоком, лид в CRM (crm_clients),
 // подпись ссылки для загрузки файлов. Паспорта и ваучеры на сайте не храним: каждый файл
@@ -83,7 +83,7 @@ export function fasttrackMessage(b: FtBooking, ref: string, files: { passports: 
     b.transfer ? `Куда везти - ${esc(b.hotel)}${zone ? ` (${zone.label.toLowerCase()})` : ""}` : `Отель - ${esc(b.hotel)} (без трансфера)`,
     `Телефон - <a href="https://wa.me/${digits}">${esc(b.whatsapp)}</a> (WhatsApp)`,
     "",
-    `Фаст-трек ${b.kids ? `${b.people - b.kids} × $32 + ${b.kids} × $14` : `${b.people} × $32`} = $${q.fasttrackUsd}${b.transfer ? `, машина ${q.carUsd === null ? "вручную" : `$${q.carUsd}`}` : ""}${q.totalUsd !== null ? `, итого $${q.totalUsd}` : ""}`,
+    `Фаст-трек ${b.kids ? `${b.people - b.kids} × $${FT_PRICE_USD} + ${b.kids} × $${FT_CHILD_PRICE_USD}` : `${b.people} × $${FT_PRICE_USD}`} = $${q.fasttrackUsd}${b.transfer ? `, машина ${q.carUsd === null ? "вручную" : `$${q.carUsd}`}` : ""}${q.totalUsd !== null ? `, итого $${q.totalUsd}` : ""}`,
     ...collect,
     ...(b.comment ? ["", `Комментарий - ${esc(b.comment)}`] : []),
     "",

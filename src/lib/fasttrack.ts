@@ -1,16 +1,16 @@
 // Фаст-трек в аэропорту Фукуока. Правила Виктора (2026-11-14):
-// - фаст-трек $32 со взрослого, дети до 10 лет $14 (с 10 лет - взрослый);
-// - трансфер до отеля по себестоимости, за машину: $12 по всему острову (центр, Sunset Town и т.д.),
-//   $18 только для северных отелей (Vinpearl, Wyndham Grand, Grand World и рядом);
-// - предоплата докругляет остаток до кратного $50 (одна купюра на месте): $120 -> $20, $130 -> $30, $82 -> $32;
+// - фаст-трек $30 со взрослого, дети до 10 лет $20 (с 10 лет - взрослый) - Виктор 02.12: как у основного партнёра;
+// - трансфер до отеля по себестоимости, за машину: $15 по всему острову (центр, Sunset Town и т.д.),
+//   $20 только для северных отелей (Vinpearl, Wyndham Grand, Grand World и рядом);
+// - предоплата докругляет остаток до кратного $50 (одна купюра на месте): $120 -> $20, $130 -> $30, $85 -> $35;
 //   оплата по СБП на Т-Банк (Виктор С.) или по QR, реквизиты показываем после отправки заявки.
 //   Казахам и другим иностранцам предоплату брать неудобно - вариант «всё на месте».
 // Заявку заполняют пошаговым мастером (src/app/fasttrack/fasttrack-wizard.tsx), шаги и
 // проверка полей общие для браузера и сервера.
 
-export const FT_PRICE_USD = 32
-/** Ребёнок до 10 лет (Виктор 14.11), с 10 лет считаем взрослым */
-export const FT_CHILD_PRICE_USD = 14
+export const FT_PRICE_USD = 30
+/** Ребёнок до 10 лет (Виктор 02.12: $20, было $14), с 10 лет считаем взрослым */
+export const FT_CHILD_PRICE_USD = 20
 /** СБП для предоплаты (Виктор 14.11) */
 /** Предоплата на рос. карту в рублях (Виктор 15.11): курс $1 = 86 ₽, курс волатильный - менять тут */
 export const FT_RUB_RATE = 86
@@ -34,8 +34,8 @@ export const FT_FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "applicat
 export type FtZone = { id: string; label: string; note: string; carUsd: number }
 
 export const FT_ZONES: FtZone[] = [
-  { id: "island", label: "Весь остров", note: "центр, Зыонг Донг, Онг Ланг, Лонг Бич, юг, Sunset Town", carUsd: 12 },
-  { id: "north", label: "Северные отели", note: "Vinpearl, VinOasis, Grand World, Wyndham Grand", carUsd: 18 },
+  { id: "island", label: "Весь остров", note: "центр, Зыонг Донг, Онг Ланг, Лонг Бич, юг, Sunset Town", carUsd: 15 },
+  { id: "north", label: "Северные отели", note: "Vinpearl, VinOasis, Grand World, Wyndham Grand", carUsd: 20 },
 ]
 
 export const findZone = (id: string | null | undefined) => FT_ZONES.find((z) => z.id === id)
