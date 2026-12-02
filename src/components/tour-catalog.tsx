@@ -1,9 +1,10 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import type { Swiper as SwiperType } from "swiper/types"
 import { TourCard } from "@/components/tour-card"
 import { SlideDeck } from "@/components/slide-deck"
+import { TourFilmstrip, TourGridButton } from "@/components/tour-catalog-nav"
 import type { CatalogTour } from "@/lib/site-data"
 import { ResortPicker } from "@/components/resort-switcher"
 import { useResort } from "@/hooks/use-resort"
@@ -13,6 +14,7 @@ const STORAGE_KEY = "tour-catalog:index"
 
 export function TourCatalog({ tours: allTours }: { tours: CatalogTour[] }) {
   const swiperRef = useRef<SwiperType | null>(null)
+  const [active, setActive] = useState(0)
   const [resort] = useResort()
   const area = resortById(resort)?.area ?? null
 
@@ -48,26 +50,31 @@ export function TourCatalog({ tours: allTours }: { tours: CatalogTour[] }) {
     // карточек-превью, а не многослайдовая страница с собственной
     // вложенной навигацией, потерять место в нём при любом возврате сюда
     // (с главной, из тура, откуда угодно) одинаково нежелательно.
-    <section id="catalog">
+    <section id="catalog" className="relative">
       <SlideDeck
         key={area}
         className="h-[calc(100dvh-var(--site-header-h))] w-full"
         direction="horizontal"
-        paginationPosition="bottom-center"
+        // 02.12: точки заменены полосой мини-фото и сеткой «Все туры» (tour-catalog-nav.tsx)
+        paginationPosition="none"
         onSwiper={(swiper) => {
           swiperRef.current = swiper
           const saved = sessionStorage.getItem(storageKey)
           if (saved != null) {
             swiper.slideTo(Number(saved), 0)
           }
+          setActive(swiper.activeIndex)
         }}
         onSlideChange={(index) => {
           sessionStorage.setItem(storageKey, String(index))
+          setActive(index)
         }}
         slides={tours.map((tour, i) => (
           <TourCard key={tour.slug} tour={tour} fill position={{ index: i + 1, total: tours.length }} />
         ))}
       />
+      <TourGridButton tours={tours} onPick={(i) => swiperRef.current?.slideTo(i, 0)} />
+      <TourFilmstrip tours={tours} active={active} onPick={(i) => swiperRef.current?.slideTo(i)} />
     </section>
   )
 }

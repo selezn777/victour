@@ -79,7 +79,7 @@ export function TourCard({
           className={cn(
             "absolute inset-x-0 bottom-0 z-10 flex flex-col text-white",
             fill
-              ? "mx-3 mb-16 gap-1.5 rounded-xl border border-white/10 bg-black/55 px-4 pt-3.5 pb-3.5 shadow-2xl backdrop-blur-md"
+              ? "mx-3 mb-[76px] gap-1.5 rounded-xl border border-white/10 bg-black/55 px-4 pt-3.5 pb-3.5 shadow-2xl backdrop-blur-md"
               : "gap-2 px-5 pt-5 pb-6",
           )}
         >
