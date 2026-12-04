@@ -279,7 +279,7 @@ function fixture(): GroupDeparture[] {
   })
   return [
     mk(1, 2, "08:00", "Сказочные острова", "skazochnye-ostrova", null, 20, 7, 65),
-    mk(2, 2, "16:30", "Три шоу Сансет Тауна", "shou-sunset-town", null, 15, 15, 95),
+    mk(2, 2, "16:30", "Три шоу Сансет Тауна", "shou-sunset-town", null, 15, 15, 105),
     mk(3, 4, "08:00", "Острова + канатная дорога", "ostrova-kanatka", null, 20, 3, 90),
     mk(4, 6, "09:00", "Юг 2.0", null, "Виктор", 8, 0, 60),
     mk(5, 9, "08:00", "Сафари + пляж с морскими звёздами", "safari-zvezdy", null, 20, 11, 85),

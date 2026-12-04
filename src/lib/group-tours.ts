@@ -281,7 +281,7 @@ export const GROUP_PROGRAMS: GroupProgram[] = [
     category: "island",
     aliases: ["шоу sunset town", "шоу сансет", "три шоу", "sunset town", "сансет таун", "сансет", "шоу"],
     time: "16:30-22:30",
-    priceUsd: 95,
+    priceUsd: 105,
     childPrice: "дети 100-139 см - $85",
     notes: [FAR],
     heroImageUrl: `${T}/phuquoc-sunset-town/r2-33.webp`,
