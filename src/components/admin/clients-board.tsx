@@ -335,7 +335,7 @@ function FunnelStats({ clients, onPick }: { clients: CrmClient[]; onPick: (reel:
   )
 }
 
-function ClientCard({ c, tourTitles }: { c: CrmClient; tourTitles: string[] }) {
+export function ClientCard({ c, tourTitles }: { c: CrmClient; tourTitles: string[] }) {
   const router = useRouter()
   const [pending, start] = useTransition()
   const [editing, setEditing] = useState(false)

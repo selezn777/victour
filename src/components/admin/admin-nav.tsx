@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 const TABS = [
   { href: "/admin/clients", label: "CRM: лиды и фаст-трек" },
   { href: "/admin/clients?tab=tickets", label: "Билеты в парки" },
+  { href: "/admin/clients?tab=marmoris", label: "Яхты Marmoris" },
   { href: "/admin/bookings", label: "Заявки на туры" },
   { href: "/admin/guides", label: "Гиды" },
   { href: "/admin/blog", label: "Блог" },
@@ -30,7 +31,8 @@ function AdminNavInner() {
   const pathname = usePathname()
   const params = useSearchParams()
   const router = useRouter()
-  const current = pathname === "/admin/clients" && params.get("tab") === "tickets" ? "/admin/clients?tab=tickets" : pathname
+  const tab = params.get("tab")
+  const current = pathname === "/admin/clients" && (tab === "tickets" || tab === "marmoris") ? `/admin/clients?tab=${tab}` : pathname
   const active = TABS.find((t) => t.href === current) ?? TABS.find((t) => current.startsWith(`${t.href.split("?")[0]}/`))
 
   return (
