@@ -94,8 +94,6 @@ const due = (c: CrmClient) => c.status !== "lost" && !!c.remind_on && c.remind_o
 /** Оплачено клиентом, а партнёр ещё не подтвердил - главный риск «пропустить» */
 const partnerGap = (m: MarmorisInfo) => m.pay !== "нет" && m.partner !== "подтвердил"
 
-// Цены сайта Marmoris за взрослого (розница для квитанции, 05.12)
-const SITE = { sunset: { sky: 2_750_000, ocean: 2_250_000 }, morning: { sky: 2_450_000, ocean: 1_950_000 } }
 const vnd = (n: number) => `${n.toLocaleString("ru-RU")} ₫`
 
 /** Данные для Олега в его формате (Виктор 05.12: дата, утро/вечер, верх/низ, тел, имя англ, отель, номер, сколько, розница) */
@@ -104,7 +102,6 @@ function oegText(c: CrmClient, m: MarmorisInfo): string {
   const morning = /утро|tropical|morning/.test(b)
   const whole = /68/.test(b) && /целик|whole|аренд/.test(b)
   const deck = whole ? "Яхта 68 целиком" : /ocean|низ/.test(b) ? "Нижняя (Ocean)" : "Верхняя (Sky Lounge)"
-  const unit = whole ? 0 : SITE[morning ? "morning" : "sunset"][/ocean|низ/.test(b) ? "ocean" : "sky"]
   const pax = c.people ?? 0
   const d = m.date ? new Date(`${m.date}T00:00:00`).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }) : "?"
   return [
@@ -115,7 +112,8 @@ function oegText(c: CrmClient, m: MarmorisInfo): string {
     `- имя на английском: ${m.nameEn || "?"}`,
     `- отель и номер комнаты: ${m.hotel || "?"}`,
     `- сколько человек: ${pax || "?"}`,
-    `- розничная цена: ${unit && pax ? `${pax} x ${vnd(unit)} = ${vnd(unit * pax)}` : whole ? "яхта целиком по прайсу" : "?"}`,
+    // Розница = наша цена туристу (Олег 05.12: цены сайта нас не касаются)
+    `- розничная цена: ${m.total ? `${m.total}${pax && !whole ? ` (${Math.round((m.total / pax) * 10) / 10}$ с человека)` : ""}` : "?"}`,
   ].join("\n")
 }
 
