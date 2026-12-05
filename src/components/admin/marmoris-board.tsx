@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useTransition } from "react"
+import { useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -15,7 +15,13 @@ import { ClientCard, type CrmClient } from "@/components/admin/clients-board"
 // «Marmoris: дата=2026-12-31; яхта=Sunset Sky x2; оплата=нет|часть|полностью; оплачено=125; сумма=250; отель=...; выезд=13:40; квитанция=000340»
 
 type Pay = "нет" | "часть" | "полностью"
+type Partner = "не отправлено" | "отправлено" | "подтвердил"
 export type MarmorisInfo = {
+  partner: Partner
+  owe: number
+  settled: boolean
+  nameEn: string
+  phone: string
   date: string | null
   boat: string
   pay: Pay
@@ -35,9 +41,15 @@ export function parseMarmoris(c: Pick<CrmClient, "note" | "date_from" | "price_u
     const i = part.indexOf("=")
     if (i > 0) kv[part.slice(0, i).trim()] = part.slice(i + 1).trim()
   }
+  const partner = (["не отправлено", "отправлено", "подтвердил"] as Partner[]).includes(kv["партнёр"] as Partner) ? (kv["партнёр"] as Partner) : "не отправлено"
   const pay = (["нет", "часть", "полностью"] as Pay[]).includes(kv["оплата"] as Pay) ? (kv["оплата"] as Pay) : "нет"
   const total = Number(kv["сумма"]) || Number(c.price_usd) || 0
   return {
+    partner,
+    owe: Number(kv["олегу"]) || 0,
+    settled: kv["олегу_оплачено"] === "да",
+    nameEn: kv["имя"] ?? "",
+    phone: kv["тел"] ?? "",
     date: /^\d{4}-\d{2}-\d{2}$/.test(kv["дата"] ?? "") ? kv["дата"] : null,
     boat: kv["яхта"] ?? "",
     pay,
@@ -61,6 +73,11 @@ function writeMarmoris(note: string | null, info: MarmorisInfo): string {
       info.hotel && `отель=${info.hotel}`,
       info.pickup && `выезд=${info.pickup}`,
       info.receipt && `квитанция=${info.receipt}`,
+      info.nameEn && `имя=${info.nameEn}`,
+      info.phone && `тел=${info.phone}`,
+      `партнёр=${info.partner}`,
+      info.owe && `олегу=${info.owe}`,
+      info.settled && "олегу_оплачено=да",
     ]
       .filter(Boolean)
       .join("; ")
@@ -74,6 +91,33 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Mi
 const plusDays = (iso: string, d: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + d * 86400_000).toISOString().slice(0, 10)
 const fmt = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "short", weekday: "short" })
 const due = (c: CrmClient) => c.status !== "lost" && !!c.remind_on && c.remind_on <= today()
+/** Оплачено клиентом, а партнёр ещё не подтвердил - главный риск «пропустить» */
+const partnerGap = (m: MarmorisInfo) => m.pay !== "нет" && m.partner !== "подтвердил"
+
+// Цены сайта Marmoris за взрослого (розница для квитанции, 05.12)
+const SITE = { sunset: { sky: 2_750_000, ocean: 2_250_000 }, morning: { sky: 2_450_000, ocean: 1_950_000 } }
+const vnd = (n: number) => `${n.toLocaleString("ru-RU")} ₫`
+
+/** Данные для Олега в его формате (Виктор 05.12: дата, утро/вечер, верх/низ, тел, имя англ, отель, номер, сколько, розница) */
+function oegText(c: CrmClient, m: MarmorisInfo): string {
+  const b = m.boat.toLowerCase()
+  const morning = /утро|tropical|morning/.test(b)
+  const whole = /68/.test(b) && /целик|whole|аренд/.test(b)
+  const deck = whole ? "Яхта 68 целиком" : /ocean|низ/.test(b) ? "Нижняя (Ocean)" : "Верхняя (Sky Lounge)"
+  const unit = whole ? 0 : SITE[morning ? "morning" : "sunset"][/ocean|низ/.test(b) ? "ocean" : "sky"]
+  const pax = c.people ?? 0
+  const d = m.date ? new Date(`${m.date}T00:00:00`).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }) : "?"
+  return [
+    `- дата: ${d}`,
+    `- ${morning ? "утро (08:30-13:30)" : "вечер (15:00-20:30)"}`,
+    `- ${deck}`,
+    `- номер тел: ${m.phone || "?"}`,
+    `- имя на английском: ${m.nameEn || "?"}`,
+    `- отель и номер комнаты: ${m.hotel || "?"}`,
+    `- сколько человек: ${pax || "?"}`,
+    `- розничная цена: ${unit && pax ? `${pax} x ${vnd(unit)} = ${vnd(unit * pax)}` : whole ? "яхта целиком по прайсу" : "?"}`,
+  ].join("\n")
+}
 
 type Row = { c: CrmClient; m: MarmorisInfo; day: string | null }
 type Group = { key: string; title: string; hint: string; rows: Row[]; tone: string; open: boolean }
@@ -107,6 +151,8 @@ export function MarmorisBoard({ clients, tourTitles }: { clients: CrmClient[]; t
 
   const all = groups.flatMap((g) => g.rows)
   const dueCount = all.filter((r) => due(r.c)).length
+  const gaps = all.filter((r) => partnerGap(r.m) && r.c.status !== "lost")
+  const oweOpen = all.filter((r) => r.m.owe && !r.m.settled).reduce((s, r) => s + r.m.owe, 0)
   const sum = (g: string, f: (r: Row) => number) => (groups.find((x) => x.key === g)?.rows ?? []).reduce((s, r) => s + f(r), 0)
   const soon = [...groups[0].rows, ...groups[1].rows].filter((r) => r.day && r.day >= today() && r.day <= plusDays(today(), 7))
 
@@ -125,6 +171,12 @@ export function MarmorisBoard({ clients, tourTitles }: { clients: CrmClient[]; t
         </span>
         <span className="text-muted-foreground">
           Ждём оплату: <b className="text-foreground">{groups[2].rows.length}</b> · ${Math.round(sum("dated", (r) => r.m.total))}
+        </span>
+        <span className={gaps.length ? "font-semibold text-red-400" : "text-muted-foreground"}>
+          Не подтверждено Олегом: <b>{gaps.length}</b>
+        </span>
+        <span className="text-muted-foreground">
+          Должны Олегу: <b className="text-foreground">{vnd(oweOpen)}</b>
         </span>
         <a
           href="https://chat.marmorisyacht.com/lich/?nn=ru"
@@ -175,6 +227,12 @@ export function MarmorisBoard({ clients, tourTitles }: { clients: CrmClient[]; t
   )
 }
 
+const PARTNER_PILL: Record<Partner, string> = {
+  "не отправлено": "bg-red-500 text-white",
+  отправлено: "bg-violet-500 text-white",
+  подтвердил: "bg-emerald-600 text-white",
+}
+
 const PAY_PILL: Record<Pay, string> = {
   нет: "bg-zinc-700 text-zinc-100",
   часть: "bg-amber-400 text-amber-950",
@@ -196,7 +254,22 @@ function BookingStrip({ row }: { row: Row }) {
       await createClient().from("crm_clients").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", c.id)
       router.refresh()
     })
-  const ask = (label: string, key: "boat" | "hotel" | "pickup" | "receipt") => {
+  const [copied, setCopied] = useState(false)
+  const copyOleg = async () => {
+    try {
+      await navigator.clipboard.writeText(oegText(c, m))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+      if (m.partner === "не отправлено") save({ partner: "отправлено" })
+    } catch {}
+  }
+  const askOwe = () => {
+    const v = window.prompt("Сколько отдаём Олегу, ₫ (например 7650000)", String(m.owe || ""))
+    if (v === null) return
+    const settled = window.confirm("Уже отдали Олегу? OK - да, Отмена - ещё нет")
+    save({ owe: Number(v.replace(/\D/g, "")) || 0, settled })
+  }
+  const ask = (label: string, key: "boat" | "hotel" | "pickup" | "receipt" | "nameEn" | "phone") => {
     const v = window.prompt(label, m[key])
     if (v !== null) save({ [key]: v.replace(/[;\n]/g, ",").trim() })
   }
@@ -231,7 +304,18 @@ function BookingStrip({ row }: { row: Row }) {
           <option value="часть" className="bg-card text-foreground">Предоплата</option>
           <option value="полностью" className="bg-card text-foreground">Оплачено 100%</option>
         </select>
+        <select
+          value={m.partner}
+          onChange={(e) => save({ partner: e.target.value as Partner })}
+          aria-label="Олег"
+          className={cn("h-8 cursor-pointer rounded-md border-0 px-2.5 text-xs font-bold outline-none", PARTNER_PILL[m.partner])}
+        >
+          <option value="не отправлено" className="bg-card text-foreground">Олегу не отправлено</option>
+          <option value="отправлено" className="bg-card text-foreground">Олегу отправлено</option>
+          <option value="подтвердил" className="bg-card text-foreground">Олег подтвердил</option>
+        </select>
         {due(c) && <span className="rounded-md bg-amber-400/20 px-2 py-1 text-xs font-bold text-amber-300">🔔 написать</span>}
+        {partnerGap(m) && <span className="rounded-md bg-red-500/20 px-2 py-1 text-xs font-bold text-red-300">оплачено, Олег не подтвердил</span>}
       </div>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
         <button type="button" onClick={() => ask("Яхта и места (Sunset Sky x2, 68 целиком...)", "boat")} className="text-left hover:text-primary">
@@ -257,6 +341,24 @@ function BookingStrip({ row }: { row: Row }) {
         </button>
         <button type="button" onClick={() => ask("Время выезда (pick up)", "pickup")} className="text-left hover:text-primary">
           {m.pickup ? `🚐 ${m.pickup}` : <span className="text-muted-foreground">+ выезд</span>}
+        </button>
+        <button type="button" onClick={() => ask("Имя на английском (как в паспорте)", "nameEn")} className="text-left hover:text-primary">
+          {m.nameEn ? `🪪 ${m.nameEn}` : <span className="text-muted-foreground">+ имя англ.</span>}
+        </button>
+        <button type="button" onClick={() => ask("Телефон / WhatsApp", "phone")} className="text-left hover:text-primary">
+          {m.phone ? `📞 ${m.phone}` : <span className="text-muted-foreground">+ телефон</span>}
+        </button>
+        <button type="button" onClick={askOwe} className="text-left hover:text-primary">
+          {m.owe ? (
+            <span className={m.settled ? "text-emerald-400" : "text-amber-300"}>
+              🤝 Олегу {vnd(m.owe)} {m.settled ? "✓ отдали" : "· не отдали"}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">+ сколько Олегу</span>
+          )}
+        </button>
+        <button type="button" onClick={copyOleg} className="text-left font-semibold text-primary">
+          {copied ? "Скопировано ✓" : "📋 Для Олега"}
         </button>
         <button type="button" onClick={() => ask("Номер квитанции Marmoris", "receipt")} className="text-left hover:text-primary">
           {m.receipt ? `🧾 №${m.receipt}` : <span className="text-muted-foreground">+ квитанция</span>}
