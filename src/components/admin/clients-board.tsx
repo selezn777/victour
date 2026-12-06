@@ -530,7 +530,7 @@ function ClientForm({ initial, onDone, id }: { initial?: Draft; onDone: () => vo
       name: d.name.trim(), channel: d.channel, contact: n(d.contact?.trim()), status: d.status,
       date_from: n(d.date_from), date_to: n(d.date_to), people: d.people || null, tour: n(d.tour?.trim()),
       price_usd: d.price_usd || null, remind_on: n(d.remind_on) ?? weekBefore(d.date_from),
-      note: buildNote({ body, leader, comments: parsed.comments }), updated_at: new Date().toISOString(),
+      note: buildNote({ body, leader, comments: parsed.comments, prep: parsed.prep }), updated_at: new Date().toISOString(),
     }
     start(async () => {
       const sb = createClient()
