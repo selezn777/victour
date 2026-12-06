@@ -19,7 +19,7 @@ import { isMarmoris, parseMarmoris } from "@/components/admin/marmoris-board"
 type Day = { d: string; what: string; time: string; guide: string; car: string; book: string; bookOk: boolean }
 type Ft = "не нужен" | "нужен" | "документы получены" | "передано агенту" | "подтверждено"
 const FT: Ft[] = ["не нужен", "нужен", "документы получены", "передано агенту", "подтверждено"]
-type Prep = { days: Day[]; total: number; paid: number; ft: Ft; ftWho: string; receipt: boolean; contacts: string; nuances: string }
+type Prep = { days: Day[]; total: number; paid: number; ft: Ft; ftWho: string; receipt: boolean; contacts: string; nuances: string; handed: boolean }
 
 const emptyDay = (d = ""): Day => ({ d, what: "", time: "", guide: "", car: "", book: "", bookOk: false })
 
@@ -38,6 +38,7 @@ function parsePrep(c: CrmClient): Prep & { has: boolean } {
     ft: FT.includes(j.ft as Ft) ? (j.ft as Ft) : fastTrack ? "нужен" : "не нужен",
     ftWho: j.ftWho ?? "",
     receipt: !!j.receipt,
+    handed: !!j.handed,
     contacts: j.contacts ?? "",
     nuances: j.nuances ?? "",
   }
@@ -62,7 +63,16 @@ function writePrep(note: string | null, p: Prep): string | null {
 type Check = { ok: boolean; todo: string; done: string }
 const onlyFastTrack = (c: CrmClient) => /фаст/i.test(c.tour ?? "") && !/тур|сафари|остров|экскурс|катер|яхт|групп|маршрут/i.test(c.tour ?? "")
 
+// Групповые (Виктор 06.12): взяли 10% предоплаты и передали букинг Кристине (она ведёт расписание
+// групп) - это уже не наш лид: комиссия наша, подготовкой занимается группа; максимум предложить акции.
+const isGroup = (c: CrmClient) => /групп/i.test(c.tour ?? "")
+
 function checks(c: CrmClient, p: Prep): Check[] {
+  if (isGroup(c))
+    return [
+      { ok: p.paid > 0, todo: "получить 10% предоплаты", done: `предоплата $${p.paid} получена` },
+      { ok: p.handed, todo: "передать букинг Кристине", done: "букинг передан Кристине" },
+    ]
   const out: Check[] = []
   if (!onlyFastTrack(c)) out.push({ ok: p.days.length > 0, todo: "расписать программу по дням", done: "программа расписана" })
   for (const d of p.days) {
@@ -113,8 +123,9 @@ export function PrepBoard({ clients, tourTitles }: { clients: CrmClient[]; tourT
     [clients],
   )
   const t = today()
-  const past = rows.filter((r) => r.last && r.last < t)
-  const live = rows.filter((r) => !past.includes(r))
+  const handed = rows.filter((r) => isGroup(r.c) && r.p.handed && r.p.paid > 0)
+  const past = rows.filter((r) => !handed.includes(r) && r.last && r.last < t)
+  const live = rows.filter((r) => !past.includes(r) && !handed.includes(r))
   const soon = live.filter((r) => !r.first || r.first <= plusDays(t, 7))
   const later = live.filter((r) => !soon.includes(r))
 
@@ -147,6 +158,7 @@ export function PrepBoard({ clients, tourTitles }: { clients: CrmClient[]; tourT
       {[
         { key: "soon", title: "Ближайшие 7 дней и без даты", rows: soon, open: true },
         { key: "later", title: "Позже", rows: later, open: true },
+        { key: "handed", title: "Группы: переданы Кристине (наша комиссия получена)", rows: handed, open: false },
         { key: "past", title: "Прошли", rows: past, open: false },
       ].map((g) => (
         <details key={g.key} open={g.open && g.rows.length > 0} className="mt-4">
@@ -289,6 +301,22 @@ function PrepCard({ row, tourTitles }: { row: Row; tourTitles: string[] }) {
 
       {open && (
         <div className="space-y-4 border-t border-zinc-300 bg-zinc-50 p-4">
+          {isGroup(c) && (
+            <div className="space-y-2 border border-zinc-300 bg-white p-3">
+              <div className="text-sm font-bold">Групповая экскурсия</div>
+              <label className={lbl}>
+                Получено предоплаты, $
+                <input inputMode="decimal" value={p.paid || ""} onChange={(e) => set({ paid: Number(e.target.value.replace(",", ".")) || 0 })} onBlur={blur} className={field} />
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-[15px] font-semibold">
+                <input type="checkbox" checked={p.handed} onChange={(e) => set({ handed: e.target.checked }, true)} className="size-5" />
+                Букинг передан Кристине
+              </label>
+              <p className="text-xs text-zinc-600">После предоплаты и передачи это лид группы: дальше только акции, подготовку ведёт Кристина.</p>
+            </div>
+          )}
+          {!isGroup(c) && (
+            <>
           <div>
             <div className="text-sm font-bold">Дни программы</div>
             {p.days.map((d, i) => (
@@ -388,6 +416,9 @@ function PrepCard({ row, tourTitles }: { row: Row; tourTitles: string[] }) {
             Нюансы: дети, аллергии, день рождения, пожелания
             <textarea value={p.nuances} onChange={(e) => set({ nuances: e.target.value })} onBlur={blur} rows={2} className={cn(field, "h-auto py-2")} />
           </label>
+
+            </>
+          )}
 
           <details>
             <summary className="cursor-pointer text-sm text-zinc-600">Карточка клиента (статус, комментарии)</summary>
