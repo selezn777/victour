@@ -54,6 +54,8 @@ export function SiteMenu({
       </SheetTrigger>
       <SheetContent
         side="right"
+        // Меню длиннее экрана телефона: своя прокрутка, иначе нижние пункты недоступны (Виктор 10.12)
+        className="overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] [-webkit-overflow-scrolling:touch]"
         style={
           accent
             ? ({
