@@ -1,24 +1,30 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { MenuIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { AccountMenuRow } from "@/components/account-menu"
-import { formatVndFromUsd } from "@/lib/format"
-import type { PrimaryGuide, SiteSettings } from "@/lib/site-data"
-import { useResort } from "@/hooks/use-resort"
+import Link from "next/link";
+import { MenuIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { AccountMenuRow } from "@/components/account-menu";
+import { formatVndFromUsd } from "@/lib/format";
+import type { PrimaryGuide, SiteSettings } from "@/lib/site-data";
+import { useResort } from "@/hooks/use-resort";
 
 const TICKETS_NT = [
   { href: "/park", label: "🚡 Билеты VinWonders Нячанг" },
   { href: "/park?t=hontam", label: "🏝 Билеты Хон Там" },
-]
+];
 const TICKETS_PQ = [
   { href: "/phuquoc", label: "🦒 Билеты VinWonders и Сафари Фукуок" },
   { href: "/phuquoc?t=pq_honthom", label: "🚡 Канатка на Хон Тхом" },
-]
+];
 
-const ITEM = "rounded-md px-2 py-2.5 font-heading text-base hover:bg-muted"
+const ITEM = "rounded-md px-2 py-2.5 font-heading text-base hover:bg-muted";
 
 // Бургер-меню сайта — общее для SiteHeader и хедера промо-лендинга /park.
 // settings/guide необязательны: /park статический и курсы/гида не грузит.
@@ -28,26 +34,31 @@ export function SiteMenu({
   triggerClassName,
   accent,
 }: {
-  settings?: SiteSettings
-  guide?: PrimaryGuide | null
-  triggerClassName?: string
+  settings?: SiteSettings;
+  guide?: PrimaryGuide | null;
+  triggerClassName?: string;
   /** Фон панели в цвет раздела (/park): меню рендерится в портал вне
    *  страницы, поэтому цвет передаём явно и перекрашиваем токены темы. */
-  accent?: string
+  accent?: string;
 }) {
-  const [resort] = useResort()
+  const [resort] = useResort();
   // Билеты по выбранному курорту; пока не выбран — показываем оба набора
   const tickets =
     resort === "phuquoc"
       ? TICKETS_PQ
       : resort
         ? TICKETS_NT
-        : [...TICKETS_NT, ...TICKETS_PQ]
+        : [...TICKETS_NT, ...TICKETS_PQ];
   return (
     <Sheet>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="icon-sm" aria-label="Меню" className={triggerClassName} />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Меню"
+            className={triggerClassName}
+          />
         }
       >
         <MenuIcon />
@@ -70,7 +81,9 @@ export function SiteMenu({
         }
       >
         <SheetHeader>
-          <SheetTitle className="font-heading text-lg tracking-[0.02em]">ВикТур</SheetTitle>
+          <SheetTitle className="font-heading text-lg tracking-[0.02em]">
+            ВикТур
+          </SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-1 px-4">
           <AccountMenuRow />
@@ -94,7 +107,9 @@ export function SiteMenu({
             >
               <span>
                 ✈️ Фаст-трек
-                <span className="block text-sm font-medium opacity-85">аэропорт Фукуока без очереди</span>
+                <span className="block text-sm font-medium opacity-85">
+                  аэропорт Фукуока без очереди
+                </span>
               </span>
               <span aria-hidden>→</span>
             </a>
@@ -107,11 +122,26 @@ export function SiteMenu({
             >
               <span>
                 🛥 Яхта Marmoris
-                <span className="block text-sm font-medium opacity-85">закат, ужин и салют с моря</span>
+                <span className="block text-sm font-medium opacity-85">
+                  закат, ужин и салют с моря
+                </span>
               </span>
               <span aria-hidden>→</span>
             </a>
           )}
+          {/* Виктор 10.12: «не вижу наших международных туров» - Ангкор, Бангкок, Ханой, Бокор (Veles) */}
+          <a
+            href="/abroad"
+            className="mb-2 flex items-center justify-between rounded-2xl bg-[#5b3a1e] px-4 py-4 font-heading text-xl font-bold text-white shadow-[0_4px_0_#3a2411] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
+          >
+            <span>
+              🌏 За границу с Фукуока
+              <span className="block text-sm font-medium opacity-85">
+                Ангкор, Бангкок, Ханой, Бокор
+              </span>
+            </span>
+            <span aria-hidden>→</span>
+          </a>
           {/* Групповые выезды пока только на Фукуоке */}
           {(resort === "phuquoc" || !resort) && (
             <Link href="/groups" className={ITEM}>
@@ -144,12 +174,15 @@ export function SiteMenu({
         </nav>
         {guide && (
           <div className="mt-auto border-t border-border p-4">
-            <Link href={`/guides/${guide.id}`} className="text-sm text-primary hover:underline">
+            <Link
+              href={`/guides/${guide.id}`}
+              className="text-sm text-primary hover:underline"
+            >
               Гид {guide.name} →
             </Link>
           </div>
         )}
       </SheetContent>
     </Sheet>
-  )
+  );
 }
