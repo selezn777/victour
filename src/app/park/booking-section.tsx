@@ -389,7 +389,7 @@ function BookingForm({
   const extrasBlock = dest.extras.length > 0 && (
     <details
       className="group rounded-md bg-white"
-      open={destination === "hontam" || destination === "pq_honthom"}
+      open={destination === "hontam" || destination === "pq_honthom" || destination === "pq_vin"}
     >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-[14px] font-bold text-(--c-primary) [&::-webkit-details-marker]:hidden">
         <span>
@@ -441,7 +441,7 @@ function BookingForm({
           </div>
         ))}
         <p className="text-[12px] text-(--c-muted)">
-          Укажите, на сколько человек (для VIP-стола - сколько столов).
+          Укажите, на сколько человек (для VIP-стола - сколько столов, для гида - дней).
         </p>
       </div>
     </details>

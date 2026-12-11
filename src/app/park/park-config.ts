@@ -164,8 +164,8 @@ const PQ_VIN: Destination = {
   tabNote: "парк + сафари",
   english: "PHU QUOC: VINWONDERS / SAFARI",
   childPriceLabel: "дети и 60+",
-  bookingTitle: "Бронь билетов и трансфера",
-  bookingIntro: "Заполните заявку — это минута. Билеты выкупим заранее, трансфер по цене вашего района:",
+  bookingTitle: "Соберите свой день в VinWonders",
+  bookingIntro: "Начните с билетов по цене кассы - это минимум, дальше можно и самим. Потом добавляйте то, что нужно именно вам: машина из отеля, наш гид, без очередей, обед у акул. У каждой опции своя цена, итог считается сразу:",
   submitLabel: "Забронировать",
   departureMode: "free",
   mapCenter: PHU_QUOC_CENTER,
@@ -184,7 +184,18 @@ const PQ_VIN: Destination = {
     { ...PQ_LONG_BEACH, priceUsd: 36 },
     { ...PQ_SOUTH, priceUsd: 50 },
   ],
-  extras: [],
+  // Конструктор (Виктор 11.12): база - билеты по цене кассы, дальше гость сам добавляет опции.
+  // Цены парка - по кассе VinWonders без наценки; наше - гид. Сверено с vinwonders.com 11.12.2026.
+  extras: [
+    { key: "pq_guide", group: "🧭 Наш гид на весь день", label: "Русскоязычный гид: встретит у отеля, проведёт по парку, всё покажет и объяснит", price: "2 600K ₫", per: "день", hint: "Около $100 за весь день на всю компанию. Билеты, очереди, обед, шоу - всё на нём", english: "Russian-speaking guide, full day (2,600K VND per day)" },
+    { key: "pq_vip_buggy", group: "⚡ Без очередей", label: "VIP-тур VinWonders: своя багги, фастпасс на аттракционы, гид парка, 3 часа", price: "1 500K ₫", hint: "Минимум 2 человека", english: "VinWonders VIP tour: private buggy + fastpass + park guide, 3h (1,500K VND pp, min 2)" },
+    { key: "pq_fastpass4", group: "⚡ Без очередей", label: "Фастпасс на 4 главных аттракциона VinWonders", price: "320K ₫", english: "Game Fastpass top-4 rides (320K VND pp)" },
+    { key: "pq_safari_tram", group: "⚡ Без очередей", label: "Сафари на частном трамвае (VIP Zoo Tour) вместо общего автобуса", price: "520K ₫", hint: "Цену на ваш состав подтвердим при брони", english: "Safari private tram VIP Zoo Tour (~520K VND pp, confirm)" },
+    { key: "pq_deepsea", group: "🍽 Обед", label: "Обед в подводном ресторане Deep Sea, сет", price: "1 000K ₫", hint: "Зал на 2 этаже с видом на акул, лучше всего в полдень", english: "Deep Sea aquarium restaurant lunch set (1,000K VND pp)" },
+    { key: "pq_deepsea_vip", group: "🍽 Обед", label: "VIP-стол Deep Sea прямо у стекла с акулами, сет", price: "1 500K ₫", english: "Deep Sea VIP table by the aquarium glass (1,500K VND pp)" },
+    { key: "pq_adventure", group: "🦒 Впечатления на сафари", label: "Safari Adventure: 5 станций с животными и «паспорт» со штампами", price: "420K ₫", hint: "Детям очень заходит. Морковка для жирафов на месте - 30K ₫", english: "Safari Adventure, 5 animal stations (420K VND pp)" },
+    { key: "pq_show_premium", group: "🎭 Шоу", label: "Премиум-места на шоу русалок + сувенир", price: "260K ₫", english: "Mermaid show premium seat + souvenir (260K VND pp)" },
+  ],
 }
 
 const PQ_HONTHOM: Destination = {
@@ -196,8 +207,8 @@ const PQ_HONTHOM: Destination = {
   tabNote: "канатка на остров",
   english: "PHU QUOC: HON THOM CABLE CAR",
   childPriceLabel: "дети",
-  bookingTitle: "Бронь билетов и трансфера",
-  bookingIntro: "Заполните заявку — это минута. Билеты выкупим заранее, трансфер по цене вашего района:",
+  bookingTitle: "Соберите свой день в VinWonders",
+  bookingIntro: "Начните с билетов по цене кассы - это минимум, дальше можно и самим. Потом добавляйте то, что нужно именно вам: машина из отеля, наш гид, без очередей, обед у акул. У каждой опции своя цена, итог считается сразу:",
   submitLabel: "Забронировать",
   departureMode: "free",
   mapCenter: PHU_QUOC_CENTER,
