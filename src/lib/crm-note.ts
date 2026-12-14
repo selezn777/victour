@@ -4,28 +4,33 @@
 // - историю комментариев: строки «[2026-11-10 18:40] текст»;
 // - строку «Подготовка: {json}» - чек-лист подготовки тура (вкладка «Подготовка», 06.12),
 //   в тексте карточки не показывается, но при любом сохранении сохраняется.
+// - строку «Оплата: {json}» - кто сколько должен и когда (вкладка «Оплаты», Виктор 14.12).
 
-export type ParsedNote = { body: string; leader: string; comments: { at: string; text: string }[]; prep?: string }
+export type ParsedNote = { body: string; leader: string; comments: { at: string; text: string }[]; prep?: string; pay?: string }
 
 const COMMENT = /^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\] (.*)$/
 const LEADER = /^Старший группы: (.*)$/
 const PREP = /^Подготовка: (.*)$/
+const PAY = /^Оплата: (.*)$/
 
 export function parseNote(note: string | null): ParsedNote {
   const body: string[] = []
   const comments: ParsedNote["comments"] = []
   let leader = ""
   let prep: string | undefined
+  let pay: string | undefined
   for (const line of (note ?? "").split("\n")) {
     const c = line.match(COMMENT)
     const l = line.match(LEADER)
     const p = line.match(PREP)
+    const y = line.match(PAY)
     if (c) comments.push({ at: c[1], text: c[2] })
     else if (l) leader = l[1].trim()
     else if (p) prep = p[1].trim()
+    else if (y) pay = y[1].trim()
     else body.push(line)
   }
-  return { body: body.join("\n").trim(), leader, comments, prep }
+  return { body: body.join("\n").trim(), leader, comments, prep, pay }
 }
 
 export function buildNote(p: ParsedNote): string | null {
@@ -33,6 +38,7 @@ export function buildNote(p: ParsedNote): string | null {
     p.body.trim(),
     p.leader.trim() ? `Старший группы: ${p.leader.trim()}` : "",
     p.prep ? `Подготовка: ${p.prep}` : "",
+    p.pay ? `Оплата: ${p.pay}` : "",
     ...p.comments.map((c) => `[${c.at}] ${c.text.replace(/\n+/g, " ").trim()}`),
   ].filter(Boolean)
   return lines.length ? lines.join("\n") : null
