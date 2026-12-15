@@ -418,11 +418,12 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
     return (
       <>
         {intro}
-        <Footer>
+        {/* Виктор 15.12: сначала все условия, кнопка только в конце, не липкая снизу */}
+        <div className="flex px-4 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={start} className={PRIMARY_BTN}>
-            Приступить к заполнению
+            Перейти к заполнению
           </button>
-        </Footer>
+        </div>
       </>
     )
   }
