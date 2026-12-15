@@ -48,10 +48,9 @@ export function TourBottomBar({
           <div className="font-heading text-lg leading-tight font-semibold whitespace-nowrap text-primary">
             {guestCount ? "" : "от "}
             {formatUsd(priceAdultUsd)}
-            <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">с чел.</span>
           </div>
           <div className="text-xs whitespace-nowrap text-muted-foreground">
-            {guestCount ? `если вас ${guestCount}` : "цена за человека"}
+            {guestCount ? `с чел., если вас ${guestCount}` : "цена за человека"}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
