@@ -20,6 +20,9 @@ export type CatalogTour = {
   /** Размер группы, для которого действует priceFromUsd (нужен для доплаты
    *  Камрани, которая считается на всю группу, см. resorts.ts). */
   priceFromGuests: number
+  /** Цена с человека для самого маленького состава (обычно вдвоём) - для каталога без «от» */
+  priceSmallUsd: number
+  priceSmallGuests: number
   /** Средняя оценка и число отзывов (0 - отзывов нет). */
   rating: number
   reviewCount: number
@@ -300,6 +303,10 @@ export async function getHomepageData(): Promise<{
       heroImageUrl: row.hero_image_url,
       priceFromUsd: cheapest?.price_adult_usd ?? 0,
       priceFromGuests: cheapest?.guest_count ?? 1,
+      ...(() => {
+        const small = tiers.reduce<(typeof tiers)[number] | undefined>((a, b) => (a == null || b.guest_count < a.guest_count ? b : a), undefined)
+        return { priceSmallUsd: small?.price_adult_usd ?? 0, priceSmallGuests: small?.guest_count ?? 1 }
+      })(),
       ...(() => {
         const rs = ((row as { reviews?: { rating: number }[] }).reviews ?? [])
         return { reviewCount: rs.length, rating: rs.length ? rs.reduce((s, r) => s + r.rating, 0) / rs.length : 0 }

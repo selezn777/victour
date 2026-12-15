@@ -1,7 +1,7 @@
 "use client"
 
 import { SiteHeader } from "@/components/site-header"
-import { TourCatalog } from "@/components/tour-catalog"
+import { TourList } from "@/components/tour-list"
 import type { CatalogTour, PrimaryGuide, SiteSettings } from "@/lib/site-data"
 
 export function ToursPageClient({
@@ -17,7 +17,7 @@ export function ToursPageClient({
     <>
       <SiteHeader settings={settings} guide={guide} />
       <main className="flex-1">
-        <TourCatalog tours={tours} />
+        <TourList tours={tours} />
       </main>
     </>
   )
