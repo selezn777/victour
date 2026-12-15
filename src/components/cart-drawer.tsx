@@ -7,6 +7,13 @@ import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle } from "@/co
 import { isConfigured, usePackage } from "@/hooks/use-package"
 import { formatUsd } from "@/lib/format"
 
+function isPast(iso: string | null): boolean {
+  if (!iso) return false
+  const today = new Date()
+  const t = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+  return iso < t
+}
+
 function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("ru-RU", { day: "2-digit", month: "short" })
 }
@@ -55,15 +62,23 @@ export function CartDrawer() {
           <SheetTitle className="font-heading text-lg tracking-[0.02em]">Ваша заявка</SheetTitle>
         </SheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4">
-          {items.map((item) => (
-            <div
-              key={item.tourSlug}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-sm"
-            >
-              <div>
-                <div className="text-sm font-medium">{item.tourTitle}</div>
-                {isConfigured(item) ? (
+        {/* 15.12 Виктор: кнопка была прижата к низу шторки и на телефоне пряталась
+            под панелью браузера - теперь сразу под списком. Прошедшие даты
+            помечаем и сразу предлагаем выбрать новую. */}
+        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto px-4">
+          {items.map((item) => {
+            const past = isPast(item.date)
+            return (
+              <div key={item.tourSlug} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+                <div className={past ? "text-sm font-medium text-muted-foreground line-through" : "text-sm font-medium"}>{item.tourTitle}</div>
+                {past ? (
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <span className="text-xs text-amber-400">Дата {formatDate(item.date!)} уже прошла</span>
+                    <Link href={`/tours/${item.tourSlug}`} className="shrink-0 text-xs font-semibold text-primary underline-offset-2 hover:underline">
+                      Выбрать новую дату
+                    </Link>
+                  </div>
+                ) : isConfigured(item) ? (
                   <div className="mt-0.5 text-xs text-muted-foreground">
                     {formatDate(item.date!)} · {item.adults} гостей · {formatUsd((item.priceAdultUsd ?? 0) * (item.adults ?? 0))}
                   </div>
@@ -71,14 +86,13 @@ export function CartDrawer() {
                   <div className="mt-0.5 text-xs text-muted-foreground">Дата и гости не выбраны</div>
                 )}
               </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-auto border-t border-border p-4">
-          <Button size="lg" className="w-full" nativeButton={false} render={<Link href="/request" />}>
-            Перейти к заявке
-          </Button>
+            )
+          })}
+          {items.some((i) => !isPast(i.date)) && (
+            <Button size="lg" className="mt-2 w-full" nativeButton={false} render={<Link href="/request" />}>
+              Перейти к заявке
+            </Button>
+          )}
         </div>
       </SheetContent>
     </Sheet>
