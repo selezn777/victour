@@ -645,7 +645,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
                 />
               </Field>
               <p className="rounded-[6px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
-                По номеру рейса встречаем у выхода из самолёта. Если рейс перенесут, просто напишите в WhatsApp.
+                По номеру рейса встречаем с табличкой перед паспортным контролем. Если рейс перенесут, просто напишите в WhatsApp.
               </p>
             </>
           )}
