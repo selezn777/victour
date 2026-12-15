@@ -130,7 +130,7 @@ export function TourPhotoSlide({ tour, rating }: { tour: TourDetail; rating?: { 
           ОНО (см. min-h-0 flex-1 выше), текст — своего естественного
           размера. */}
       <div
-        className={`flex min-h-0 flex-col items-center justify-[safe_center] overflow-y-auto px-4 pt-4 pb-5 text-center sm:px-11 sm:pt-7 ${
+        className={`flex min-h-0 flex-col items-center justify-[safe_center] overflow-y-auto px-4 pt-4 pb-[calc(1.25rem+var(--tour-bottom-bar-h))] text-center sm:px-11 sm:pt-7 ${
           photos.length === 0 ? "flex-1" : ""
         }`}
       >

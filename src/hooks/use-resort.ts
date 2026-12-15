@@ -6,14 +6,17 @@ import { RESORTS, type ResortId } from "@/lib/resorts"
 // Выбранный гостем курорт — в localStorage, общий для шапки, главной и
 // каталога. null = ещё не выбирал (каталог тогда сначала спрашивает курорт).
 const STORAGE_KEY = "victour:resort"
+const DEFAULT_RESORT: ResortId = "phuquoc"
 const listeners = new Set<() => void>()
 
 function read(): ResortId | null {
   try {
     const v = window.localStorage.getItem(STORAGE_KEY)
-    return RESORTS.some((r) => r.id === v) ? (v as ResortId) : null
+    // По умолчанию Фукуок: почти все гости приходят из рилсов про остров,
+    // окно выбора курорта на входе теряло их (Виктор 15.12). Сменить можно в шапке.
+    return RESORTS.some((r) => r.id === v) ? (v as ResortId) : DEFAULT_RESORT
   } catch {
-    return null
+    return DEFAULT_RESORT
   }
 }
 

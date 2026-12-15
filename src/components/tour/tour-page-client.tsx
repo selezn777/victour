@@ -73,7 +73,13 @@ export function TourPageClient({
     (best, t) => (!best || t.priceAdultUsd < best.priceAdultUsd ? t : best),
     undefined,
   )
-  const [guestCount, setGuestCount] = useState(cheapestTier?.guestCount ?? 2)
+  // По умолчанию самая маленькая группа (обычно 2): «$75 за человека, итого
+  // за 12» на первом экране пугало и путало (Виктор 15.12).
+  const smallestTier = tour.pricingTiers.reduce<(typeof tour.pricingTiers)[number] | undefined>(
+    (best, t) => (!best || t.guestCount < best.guestCount ? t : best),
+    undefined,
+  )
+  const [guestCount, setGuestCount] = useState(smallestTier?.guestCount ?? cheapestTier?.guestCount ?? 2)
   const primaryGuide = guides[0] ?? null
   const priceAdultUsd =
     tour.pricingTiers.find((t) => t.guestCount === guestCount)?.priceAdultUsd ?? 0
@@ -132,7 +138,9 @@ export function TourPageClient({
   // нужно) — см. TourBottomBar ниже. Это чистый fade кнопки (opacity),
   // высоту деки больше не трогает вообще — см. className деки и
   // use-bottom-bar-height-var.ts.
-  const bottomBarHidden = activeSlideIndex === 0 || activeSlideIndex === bookingSlideIndex
+  // С 15.12 плашка видна и на первом экране: цена и «Написать» сразу, без
+  // пролистывания (раньше цена была только через ~5 экранов).
+  const bottomBarHidden = activeSlideIndex === bookingSlideIndex
 
   return (
     <>
@@ -214,6 +222,7 @@ export function TourPageClient({
         barRef={bottomBarRef}
         hidden={bottomBarHidden}
         priceAdultUsd={priceAdultUsd}
+        guestCount={guestCount}
         ctaLabel="Выбрать дату"
         onCtaClick={() => swiperRef.current?.slideTo(bookingSlideIndex)}
       />
