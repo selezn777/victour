@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import { CookieStrip } from "@/components/cookie-consent"
 import Link from "next/link"
 import { CartDrawer } from "@/components/cart-drawer"
 import { SiteMenu } from "@/components/site-menu"
@@ -23,6 +24,7 @@ export function TourHeader({
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/60"
     >
+        <CookieStrip />
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6">
         <CartDrawer />
 

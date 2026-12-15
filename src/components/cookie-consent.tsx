@@ -1,61 +1,48 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
 import { GoogleAnalytics } from "@next/third-parties/google"
-import { Button } from "@/components/ui/button"
+import { useCookieConsent } from "@/hooks/use-cookie-consent"
 
-const STORAGE_KEY = "viktour-cookie-consent"
-
+/** Подключает GA только после согласия. Сам запрос согласия — CookieStrip
+ *  в шапке (Виктор 15.12: плашка не должна закрывать текст, под неё своё место). */
 export function CookieConsent({ gaId }: { gaId: string | undefined }) {
-  const [consent, setConsent] = useState<"accepted" | "declined" | null>(null)
-  const [ready, setReady] = useState(false)
+  const [consent] = useCookieConsent()
+  return gaId && consent === "accepted" ? <GoogleAnalytics gaId={gaId} /> : null
+}
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === "accepted" || stored === "declined") setConsent(stored)
-    setReady(true)
-  }, [])
-
-  function choose(value: "accepted" | "declined") {
-    localStorage.setItem(STORAGE_KEY, value)
-    setConsent(value)
-  }
-
+/** Тонкая полоса ВНУТРИ <header>: высоту шапки меряет useHeaderHeightVar,
+ *  поэтому страницы сами отдают под неё место и ничего не перекрывается.
+ *  После выбора полоса исчезает, шапка возвращается к обычной высоте. */
+export function CookieStrip() {
+  const [consent, choose, mounted] = useCookieConsent()
+  if (!mounted || consent !== null) return null
   return (
-    <>
-      {gaId && consent === "accepted" && <GoogleAnalytics gaId={gaId} />}
-
-      {ready && consent === null && (
-        // bottom-20 (не bottom-3) — на странице тура тут же снизу висит
-        // сквозная плашка цены/CTA (TourBottomBar, ~64-70px) с тем же
-        // расположением на всю ширину на мобиле; баннер с z-50 перекрывал
-        // и глушил клики по ней, пока согласие не выбрано (нашёл через
-        // Puppeteer против прода: клик по "Подробнее" не срабатывал именно
-        // из-за этого перекрытия, без баннера — работал).
-        // По центру и компактной квадратной карточкой (Виктор: "по центру, чтобы
-        // удобно тыкнуть и идти дальше", "более квадратный"). Крупные кнопки
-        // h-11 одна под другой - палец попадает с первого раза.
-        <div className="fixed inset-x-0 bottom-24 z-50 flex justify-center px-4 pointer-events-none">
-          <div className="pointer-events-auto flex w-[264px] flex-col items-center gap-3 rounded-3xl border border-border bg-card/95 p-5 text-center shadow-2xl backdrop-blur supports-backdrop-filter:bg-card/85">
-            <div className="text-3xl leading-none" aria-hidden>🍪</div>
-            <p className="text-sm leading-snug text-muted-foreground">
-              Cookie только для статистики посещений.{" "}
-              <Link href="/privacy" className="text-primary hover:underline">
-                Подробнее
-              </Link>
-            </p>
-            <div className="flex w-full flex-col gap-2">
-              <Button className="h-11 w-full rounded-xl text-base" onClick={() => choose("accepted")}>
-                Принять
-              </Button>
-              <Button variant="ghost" className="h-9 w-full rounded-xl text-muted-foreground" onClick={() => choose("declined")}>
-                Отклонить
-              </Button>
-            </div>
-          </div>
+    <div className="border-b border-border/60 bg-card/90">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
+        <p className="min-w-0 text-xs leading-tight text-muted-foreground">
+          🍪 Cookie только для статистики.{" "}
+          <Link href="/privacy" className="text-primary hover:underline">
+            Подробнее
+          </Link>
+        </p>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => choose("declined")}
+            className="rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-muted"
+          >
+            Нет
+          </button>
+          <button
+            type="button"
+            onClick={() => choose("accepted")}
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Принять
+          </button>
         </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }
