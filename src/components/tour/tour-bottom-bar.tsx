@@ -1,7 +1,8 @@
 "use client"
 
 import { type Ref } from "react"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { MessageCircleIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { formatUsd } from "@/lib/format"
 
 // Сквозная нижняя плашка на странице тура — видна на ЛЮБОМ слайде колоды
@@ -43,29 +44,31 @@ export function TourBottomBar({
         hidden ? "invisible pointer-events-none opacity-0" : ""
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <div className="font-heading text-lg leading-tight font-semibold whitespace-nowrap text-primary">
+      {/* 15.12 Виктор: «Написать» наплывала на цену - цена слева гибкая,
+          «Написать» компактной круглой иконкой, главная кнопка одна. */}
+      <div className="mx-auto flex max-w-6xl items-center gap-2.5 px-4 py-2.5">
+        <div className="min-w-0 flex-1">
+          <div className="font-heading text-xl leading-tight font-semibold text-primary">
             {guestCount ? "" : "от "}
             {formatUsd(priceAdultUsd)}
           </div>
-          <div className="text-xs whitespace-nowrap text-muted-foreground">
-            {guestCount ? `с чел. · вас ${guestCount}` : "цена за человека"}
+          <div className="truncate text-xs text-muted-foreground">
+            {guestCount ? `с человека, если вас ${guestCount}` : "цена за человека"}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={WRITE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: "outline", size: "lg", className: "px-2.5 sm:px-4" })}
-          >
-            Написать
-          </a>
-          <Button type="button" size="lg" className="px-2.5 sm:px-4" onClick={onCtaClick}>
-            {ctaLabel}
-          </Button>
-        </div>
+        <a
+          href={WRITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Написать Виктору"
+          title="Написать Виктору"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-background/60 text-foreground transition-colors hover:bg-muted"
+        >
+          <MessageCircleIcon className="size-5" />
+        </a>
+        <Button type="button" size="lg" className="h-11 shrink-0 rounded-full px-5" onClick={onCtaClick}>
+          {ctaLabel}
+        </Button>
       </div>
     </div>
   )

@@ -62,9 +62,11 @@ export function TourReviewCarousel({ reviews }: { reviews: Review[] }) {
   const review = reviews[slot.index]
 
   return (
-    <div className="mt-4 flex min-h-0 flex-1 flex-col">
+    // 15.12: длинный отзыв обрезался (overflow-hidden) - теперь карточка во всю
+    // ширину и в полный рост, длинный текст докручивается скроллом слайда.
+    <div className="mt-4 flex flex-col">
       <div
-        className="flex min-h-0 flex-1 items-center overflow-hidden"
+        className="flex"
         onTouchStart={slot.onTouchStart}
         onTouchEnd={slot.onTouchEnd}
       >
