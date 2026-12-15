@@ -50,7 +50,7 @@ export function TourBottomBar({
             {formatUsd(priceAdultUsd)}
           </div>
           <div className="text-xs whitespace-nowrap text-muted-foreground">
-            {guestCount ? `с чел., если вас ${guestCount}` : "цена за человека"}
+            {guestCount ? `с чел. · вас ${guestCount}` : "цена за человека"}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -58,11 +58,11 @@ export function TourBottomBar({
             href={WRITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonVariants({ variant: "outline", size: "lg", className: "px-3 sm:px-4" })}
+            className={buttonVariants({ variant: "outline", size: "lg", className: "px-2.5 sm:px-4" })}
           >
             Написать
           </a>
-          <Button type="button" size="lg" className="px-3 sm:px-4" onClick={onCtaClick}>
+          <Button type="button" size="lg" className="px-2.5 sm:px-4" onClick={onCtaClick}>
             {ctaLabel}
           </Button>
         </div>
