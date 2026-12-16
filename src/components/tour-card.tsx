@@ -85,7 +85,7 @@ export function TourCard({
         >
           <div className="flex flex-wrap items-center gap-2">
             {BESTSELLERS.has(tour.slug) && (
-              <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold tracking-wide text-zinc-900 uppercase shadow">
+              <span className="rounded-[3px] bg-amber-400 px-2.5 py-0.5 text-xs font-bold tracking-wide text-zinc-900 uppercase shadow">
                 ★ Бестселлер
               </span>
             )}
@@ -119,7 +119,7 @@ export function TourCard({
                 при нажатии кнопка опускается на него (как физическая). */}
             <Link
               href={`/tours/${tour.slug}`}
-              className="flex items-center gap-1.5 rounded-full bg-gradient-to-b from-white to-zinc-300 px-5 py-2.5 text-base font-semibold text-zinc-900 shadow-[0_4px_0_#71717a,0_8px_16px_rgb(0_0_0/0.35)] ring-1 ring-white/70 transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-[0_0_0_#71717a,0_2px_4px_rgb(0_0_0/0.3)]"
+              className="flex items-center gap-1.5 rounded-[3px] bg-gradient-to-b from-white to-zinc-300 px-5 py-2.5 text-base font-semibold text-zinc-900 shadow-[0_4px_0_#71717a,0_8px_16px_rgb(0_0_0/0.35)] ring-1 ring-white/70 transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-[0_0_0_#71717a,0_2px_4px_rgb(0_0_0/0.3)]"
             >
               Программа тура
               <span aria-hidden>→</span>
@@ -143,7 +143,7 @@ export function TourCard({
           {position && (
             <span
               aria-label={`Тур ${position.index} из ${position.total}`}
-              className="flex h-9 items-center rounded-full border border-white/15 bg-black/45 px-3.5 text-sm font-semibold text-white tabular-nums shadow-lg backdrop-blur-md"
+              className="flex h-9 items-center rounded-[3px] border border-white/15 bg-black/45 px-3.5 text-sm font-semibold text-white tabular-nums shadow-lg backdrop-blur-md"
             >
               {position.index}
               <span className="px-1 text-white/55">из</span>

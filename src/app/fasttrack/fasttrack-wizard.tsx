@@ -122,7 +122,7 @@ const fullPhone = (cc: string, local: string) => {
 const DONE = FT_STEPS.length + 1
 
 const INPUT =
-  "h-13 w-full rounded-[6px] border border-[#b6c4d6] bg-white px-3.5 text-[17px] text-(--c-ink) outline-none transition-[border-color,box-shadow] placeholder:text-[#98a4b3] focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(22_64_107/0.14)] aria-invalid:border-[#c0492d]"
+  "h-13 w-full rounded-[3px] border border-[#b6c4d6] bg-white px-3.5 text-[17px] text-(--c-ink) outline-none transition-[border-color,box-shadow] placeholder:text-[#98a4b3] focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(22_64_107/0.14)] aria-invalid:border-[#c0492d]"
 
 /** Фото уменьшаем до 2200px по длинной стороне (JPEG ~0.6 МБ, текст паспорта читается) */
 async function compress(file: File): Promise<File> {
@@ -433,7 +433,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
     const filesOk = result.filesTotal > 0 && result.filesFailed === 0
     return (
       <div className="px-4 pt-6 pb-10">
-        <div className="rounded-[8px] border border-(--c-border) bg-white p-5">
+        <div className="rounded-[3px] border border-(--c-border) bg-white p-5">
           <span className="flex size-12 items-center justify-center rounded-full bg-[#e3f4e8] text-[24px]">✓</span>
           <h2 className="mt-3 text-[22px] leading-tight font-extrabold text-(--c-primary)">Заявка отправлена</h2>
           <p className="mt-1 text-[13px] text-(--c-muted)">Номер заявки {result.ref}</p>
@@ -441,7 +441,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
             Виктор напишет вам в WhatsApp и подтвердит встречу.
           </p>
           {d.pay === "prepay" && (
-            <p className="mt-3 rounded-[6px] border border-(--c-border) px-3.5 py-3 text-[15px] leading-snug">
+            <p className="mt-3 rounded-[3px] border border-(--c-border) px-3.5 py-3 text-[15px] leading-snug">
               Предоплата <b className="whitespace-nowrap">{ftRub(q.prepayUsd)}</b> (${q.prepayUsd}) по СБП: <b className="tabular-nums">{FT_SBP.phone}</b>, {FT_SBP.bank}, {FT_SBP.name}{" "}
               Или по QR-коду ниже.{q.cashUsd === 0 ? " Это вся сумма." : ` Остальное${q.cashUsd !== null ? ` $${q.cashUsd}` : ""} наличными при встрече.`}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -451,7 +451,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
           {filesOk && <p className="mt-2 text-[15px] text-[#2d7a45]">Документы получены: {result.filesSent}.</p>}
           {result.filesTotal === 0 && <p className="mt-2 text-[15px] text-(--c-muted)">Паспорта и ваучер пришлите в WhatsApp, когда будет удобно.</p>}
           {result.filesFailed > 0 && (
-            <p className="mt-3 rounded-[6px] bg-(--c-tint) px-3.5 py-3 text-[14px] leading-snug text-(--c-tint-ink)">
+            <p className="mt-3 rounded-[3px] bg-(--c-tint) px-3.5 py-3 text-[14px] leading-snug text-(--c-tint-ink)">
               {result.filesSent > 0 ? `Дошло ${result.filesSent} из ${result.filesTotal} файлов. ` : "Файлы не загрузились. "}
               Пришлите, пожалуйста, паспорта и ваучер в WhatsApp.
             </p>
@@ -497,7 +497,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
         <div className="flex-1 space-y-5 px-4 pt-5 pb-8">
           {stepId === "who" && (
             <>
-              <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[#b6c4d6] bg-white px-4 py-3">
+              <div className="flex items-center justify-between gap-3 rounded-[3px] border border-[#b6c4d6] bg-white px-4 py-3">
                 <span className="text-[16px] font-bold">
                   Сколько человек летит
                   <span className="block text-[13px] font-normal text-(--c-muted)">включая детей, ${FT_PRICE_USD} со взрослого</span>
@@ -509,7 +509,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
                 </span>
               </div>
               {d.people > 1 && (
-                <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[#b6c4d6] bg-white px-4 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-[3px] border border-[#b6c4d6] bg-white px-4 py-3">
                   <span className="text-[16px] font-bold">
                     Из них детей до 10 лет
                     <span className="block text-[13px] font-normal text-(--c-muted)">${FT_CHILD_PRICE_USD} за ребёнка, с 10 лет - как взрослый</span>
@@ -523,7 +523,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
               )}
 
               {d.passengers.map((p, i) => (
-                <fieldset key={i} className="space-y-4 rounded-[8px] border border-(--c-border) bg-white p-3.5">
+                <fieldset key={i} className="space-y-4 rounded-[3px] border border-(--c-border) bg-white p-3.5">
                   <legend className="sr-only">Пассажир {i + 1}</legend>
                   <p className="text-[13px] font-bold tracking-[0.1em] text-(--c-primary-2) uppercase">
                     {d.people > 1 ? `Пассажир ${i + 1}` : "Пассажир"}
@@ -644,7 +644,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
                   className={INPUT}
                 />
               </Field>
-              <p className="rounded-[6px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
+              <p className="rounded-[3px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
                 По номеру рейса встречаем с табличкой перед паспортным контролем. Если рейс перенесут, просто напишите в WhatsApp.
               </p>
             </>
@@ -703,7 +703,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
 
           {stepId === "check" && (
             <>
-              <div className="divide-y divide-(--c-border) rounded-[8px] border border-(--c-border) bg-white">
+              <div className="divide-y divide-(--c-border) rounded-[3px] border border-(--c-border) bg-white">
                 <Summary title="Пассажиры" onEdit={() => go(1)}>
                   {d.passengers.map((p, i) => (
                     <span key={i} className="block">
@@ -723,7 +723,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
                 </Summary>
               </div>
 
-              <div className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3.5 text-[15px]" aria-live="polite">
+              <div className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3.5 text-[15px]" aria-live="polite">
                 <Row label={d.kids ? `Фаст-трек: ${d.people - d.kids} взр. + ${d.kids} дет.` : `Фаст-трек × ${d.people}`} value={`$${q.fasttrackUsd}`} />
                 {d.transfer && <Row label={`Машина до отеля${d.zone === "north" ? " (север)" : ""}`} value={q.carUsd === null ? "уточним" : `$${q.carUsd}`} />}
                 <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-(--c-border) pt-2.5 text-[19px] font-extrabold">
@@ -762,7 +762,7 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
                   onChange={(e) => set("comment", e.target.value)}
                   rows={2}
                   placeholder="Дети, коляска, много багажа"
-                  className="w-full rounded-[6px] border border-[#b6c4d6] bg-white px-3.5 py-3 text-[17px] outline-none focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(22_64_107/0.14)]"
+                  className="w-full rounded-[3px] border border-[#b6c4d6] bg-white px-3.5 py-3 text-[17px] outline-none focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(22_64_107/0.14)]"
                 />
               </Field>
 
@@ -796,10 +796,10 @@ export function FasttrackWizard({ intro }: { intro: React.ReactNode }) {
 // ---------- мелкие части ----------
 
 const PRIMARY_BTN =
-  "h-14 flex-1 rounded-[6px] bg-(--c-accent) px-5 text-[17px] font-extrabold text-white shadow-[0_6px_16px_rgb(232_137_43/0.35)] transition active:scale-[0.99] disabled:opacity-60"
+  "h-14 flex-1 rounded-[3px] bg-(--c-accent) px-5 text-[17px] font-extrabold text-white shadow-[0_6px_16px_rgb(232_137_43/0.35)] transition active:scale-[0.99] disabled:opacity-60"
 const BACK_BTN =
-  "h-14 w-14 shrink-0 rounded-[6px] border border-[#b6c4d6] bg-white text-[22px] font-bold text-(--c-primary) active:bg-(--c-bg-2) disabled:opacity-50"
-const WA_BTN = "flex h-13 w-full items-center justify-center gap-2 rounded-[6px] bg-[#25d366] text-[16px] font-extrabold text-white"
+  "h-14 w-14 shrink-0 rounded-[3px] border border-[#b6c4d6] bg-white text-[22px] font-bold text-(--c-primary) active:bg-(--c-bg-2) disabled:opacity-50"
+const WA_BTN = "flex h-13 w-full items-center justify-center gap-2 rounded-[3px] bg-[#25d366] text-[16px] font-extrabold text-white"
 
 function Footer({ children }: { children: React.ReactNode }) {
   return (
@@ -831,7 +831,7 @@ function Choice({ active, onClick, title, note, price }: { active: boolean; onCl
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex w-full items-start gap-3 rounded-[6px] border px-3.5 py-3 text-left transition-colors ${
+      className={`flex w-full items-start gap-3 rounded-[3px] border px-3.5 py-3 text-left transition-colors ${
         active ? "border-(--c-primary) bg-[#eef3f9] shadow-[inset_0_0_0_1px_var(--c-primary)]" : "border-[#b6c4d6] bg-white"
       }`}
     >
@@ -861,7 +861,7 @@ function Uploader(props: {
 }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
-    <div className="rounded-[8px] border border-(--c-border) bg-white p-3.5">
+    <div className="rounded-[3px] border border-(--c-border) bg-white p-3.5">
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
         <b className="text-[16px]">
           {props.title} <span className="font-normal text-(--c-muted)">{props.note}</span>
@@ -871,7 +871,7 @@ function Uploader(props: {
       {props.docs.length > 0 && (
         <div className="mb-2.5 grid grid-cols-4 gap-2 sm:grid-cols-5">
           {props.docs.map((p, i) => (
-            <div key={p.id} className="relative aspect-[3/4] overflow-hidden rounded-[6px] border border-(--c-border) bg-(--c-bg)">
+            <div key={p.id} className="relative aspect-[3/4] overflow-hidden rounded-[3px] border border-(--c-border) bg-(--c-bg)">
               {p.preview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.preview} alt={`${props.title} ${i + 1}`} className="size-full object-cover" />
@@ -894,7 +894,7 @@ function Uploader(props: {
         <button
           type="button"
           onClick={() => ref.current?.click()}
-          className="flex h-13 w-full items-center justify-center gap-2 rounded-[6px] border border-dashed border-(--c-primary) bg-[#f5f8fc] text-[16px] font-bold text-(--c-primary) active:bg-(--c-bg-2)"
+          className="flex h-13 w-full items-center justify-center gap-2 rounded-[3px] border border-dashed border-(--c-primary) bg-[#f5f8fc] text-[16px] font-bold text-(--c-primary) active:bg-(--c-bg-2)"
         >
           📎 {props.docs.length ? "Добавить ещё" : props.addLabel}
         </button>
@@ -944,7 +944,7 @@ function StepBtn({ label, onClick, disabled, children }: { label: string; onClic
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-[6px] bg-(--c-primary) text-[22px] leading-none font-bold text-white active:scale-95 disabled:opacity-35"
+      className="flex size-11 items-center justify-center rounded-[3px] bg-(--c-primary) text-[22px] leading-none font-bold text-white active:scale-95 disabled:opacity-35"
     >
       {children}
     </button>
@@ -956,7 +956,7 @@ function Err({ text }: { text?: string }) {
 }
 
 function Problem({ text }: { text: string }) {
-  return <p id="ft-problem" className="rounded-[6px] bg-[#fbe4dc] px-4 py-3 text-[14px] font-semibold text-[#8a2f16]">{text}</p>
+  return <p id="ft-problem" className="rounded-[3px] bg-[#fbe4dc] px-4 py-3 text-[14px] font-semibold text-[#8a2f16]">{text}</p>
 }
 
 /** Схема разворота загранпаспорта: фото слева, строки данных, машиночитаемая зона внизу */

@@ -75,7 +75,7 @@ function Intro() {
       </div>
 
       <div className="space-y-3.5 px-4 pt-4">
-        <section className="flex items-center justify-between gap-4 rounded-[8px] bg-(--c-primary) px-4 py-3.5 text-white">
+        <section className="flex items-center justify-between gap-4 rounded-[3px] bg-(--c-primary) px-4 py-3.5 text-white">
           <p className="text-[15px] leading-snug opacity-95">
             Пока все стоят в очереди после перелёта, <b className="text-(--c-on-primary)">вы уже едете в отель</b>
           </p>
@@ -86,7 +86,7 @@ function Intro() {
           </div>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
           <h2 className={H2}>Что входит</h2>
           <ul className="mt-2 space-y-2">
             {INCLUDED.map((x) => (
@@ -98,7 +98,7 @@ function Intro() {
           </ul>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
           <h2 className={H2}>Как это проходит</h2>
           <ol className="mt-2 space-y-2">
             {HOW.map((t, i) => (
@@ -110,7 +110,7 @@ function Intro() {
           </ol>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3 text-[15px] leading-snug">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3 text-[15px] leading-snug">
           <h2 className={H2}>Зачем паспорта</h2>
           <p className="mt-1.5">
             Фаст-трек оформляется на конкретных людей: аэропорт заранее получает список пассажиров с данными паспорта, иначе по
@@ -118,7 +118,7 @@ function Intro() {
           </p>
         </section>
 
-        <section className="rounded-[8px] border border-[#f0c99a] bg-(--c-tint) px-4 py-3 text-(--c-tint-ink)">
+        <section className="rounded-[3px] border border-[#f0c99a] bg-(--c-tint) px-4 py-3 text-(--c-tint-ink)">
           <b className="block text-[16px]">💱 По дороге заезжаем в нормальный обменник</b>
           <p className="mt-1 text-[14.5px] leading-snug">
             Наш трансфер всегда останавливается у проверенного обменника. Спокойно меняете деньги по хорошему курсу, а не в
@@ -126,7 +126,7 @@ function Intro() {
           </p>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
           <h2 className={H2}>Машина до отеля по себестоимости</h2>
           <ul className="mt-2 divide-y divide-(--c-border)">
             {FT_ZONES.map((z) => (
@@ -142,7 +142,7 @@ function Intro() {
           <p className="mt-2 text-[13px] text-(--c-muted)">Цена за машину, не за человека.</p>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3 text-[15px] leading-snug">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3 text-[15px] leading-snug">
           <h2 className={H2}>Оплата</h2>
           <p className="mt-1.5">
             Небольшая предоплата на российскую карту, чтобы на месте осталась ровная сумма одной купюрой: из $120 предоплата{" "}

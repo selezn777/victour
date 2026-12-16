@@ -91,7 +91,7 @@ export function GuideProfileSheet({
                   {profile.guide.specialties.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {profile.guide.specialties.map((s) => (
-                        <span key={s} className="rounded-full bg-muted px-2.5 py-1 text-xs">
+                        <span key={s} className="rounded-[3px] bg-muted px-2.5 py-1 text-xs">
                           {s}
                         </span>
                       ))}

@@ -849,7 +849,7 @@ function PhotoSlide({
           {body}
         </p>
         {note && (
-          <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 py-1.5 text-xs leading-snug text-muted-foreground sm:text-sm">
+          <p className="mt-3 inline-flex max-w-full items-center gap-2 rounded-[3px] border border-border bg-muted/60 px-3.5 py-1.5 text-xs leading-snug text-muted-foreground sm:text-sm">
             <span aria-hidden className="text-primary">✦</span>
             <span>{note}</span>
           </p>
@@ -1254,7 +1254,7 @@ function CarToggle({ value, onChange }: { value: CarClassId; onChange: (v: CarCl
           onClick={() => onChange(c.id)}
           aria-pressed={value === c.id}
           className={cn(
-            "rounded-full px-2.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm",
+            "rounded-[3px] px-2.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors sm:px-4 sm:text-sm",
             value === c.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground",
           )}
         >

@@ -59,7 +59,7 @@ const KEY = "yacht-draft-v1"
 const DONE = Y_STEPS.length + 1
 
 const INPUT =
-  "h-13 w-full rounded-[6px] border border-[#b6c4d6] bg-white px-3.5 text-[17px] text-(--c-ink) outline-none transition-[border-color,box-shadow] placeholder:text-[#98a4b3] focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(14_74_92/0.14)] aria-invalid:border-[#c0492d]"
+  "h-13 w-full rounded-[3px] border border-[#b6c4d6] bg-white px-3.5 text-[17px] text-(--c-ink) outline-none transition-[border-color,box-shadow] placeholder:text-[#98a4b3] focus:border-(--c-primary) focus:shadow-[0_0_0_3px_rgb(14_74_92/0.14)] aria-invalid:border-[#c0492d]"
 
 export function YachtWizard({ intro }: { intro: React.ReactNode }) {
   const [step, setStep] = useState(0)
@@ -181,13 +181,13 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
   if (step === DONE && result) {
     return (
       <div className="px-4 pt-6 pb-10">
-        <div className="rounded-[8px] border border-(--c-border) bg-white p-5">
+        <div className="rounded-[3px] border border-(--c-border) bg-white p-5">
           <span className="flex size-12 items-center justify-center rounded-full bg-[#e3f4e8] text-[24px]">✓</span>
           <h2 className="mt-3 text-[22px] leading-tight font-extrabold text-(--c-primary)">Заявка отправлена</h2>
           <p className="mt-1 text-[13px] text-(--c-muted)">Номер заявки {result.ref}</p>
           <p className="mt-3 text-[16px] leading-snug">Виктор проверит места на яхте и напишет вам в WhatsApp.</p>
           {d.ruCard ? (
-            <p className="mt-3 rounded-[6px] border border-(--c-border) px-3.5 py-3 text-[15px] leading-snug">
+            <p className="mt-3 rounded-[3px] border border-(--c-border) px-3.5 py-3 text-[15px] leading-snug">
               Места держим после предоплаты <b className="whitespace-nowrap">{yRub(q.prepayUsd)}</b> (${q.prepayUsd}) по СБП:{" "}
               <b className="tabular-nums">{FT_SBP.phone}</b>, {FT_SBP.bank}, {FT_SBP.name}. Или по QR-коду ниже.
               {q.cashUsd !== null ? ` Остальное $${q.cashUsd} на месте.` : " Остаток посчитаем вместе с трансфером."}
@@ -260,7 +260,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
                   ))}
                 </div>
               </div>
-              <div className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+              <div className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
                 <span className="text-[12px] font-bold tracking-[0.1em] text-(--c-primary-2) uppercase">Программа</span>
                 <ul className="mt-1.5 space-y-1 text-[14.5px] leading-snug">
                   {Y_TOURS.find((t) => t.id === d.tour)!.program.map((p) => (
@@ -271,7 +271,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
               <Field id="date" label="Дата" error={err("date")}>
                 <input id="y-date-in" type="date" min={today} value={d.date} onChange={(e) => set("date", e.target.value)} aria-invalid={!!err("date")} className={INPUT} />
               </Field>
-              <p className="rounded-[6px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
+              <p className="rounded-[3px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
                 Если в этот день шторм и капитан отменит выход, перенесём на другой день или вернём деньги.
               </p>
             </>
@@ -291,7 +291,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
                   />
                 ))}
               </div>
-              <p className="rounded-[6px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
+              <p className="rounded-[3px] bg-white/70 px-3.5 py-3 text-[14px] leading-snug text-(--c-muted)">
                 {d.seat === "whole"
                   ? `Цена за всю яхту, до ${Y_WHOLE_MAX} гостей вместе с детьми. На борту только ваша компания.`
                   : "Дети до 4 лет бесплатно, с 4 до 11 лет за полцены. Буфет, пиво, лимонады, вода, снаряжение для снорклинга и фотограф уже в цене."}
@@ -313,11 +313,11 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
               <Counter id="kids" title="Дети 4-11 лет" note={d.seat === "whole" ? "входят в цену яхты" : "за полцены"} value={d.kids} min={0} max={Y_MAX_PEOPLE} onChange={(v) => set("kids", v)} />
               <Counter id="babies" title="Малыши до 4 лет" note="бесплатно" value={d.babies} min={0} max={Y_MAX_PEOPLE} onChange={(v) => set("babies", v)} />
               <Err text={err("adults")} />
-              <div className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3 text-[16px]">
+              <div className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3 text-[16px]">
                 <Row label={`Всего гостей: ${guests}`} value={`$${q.seatsUsd}`} />
               </div>
               {d.seat !== "whole" && guests >= 6 && (
-                <p className="rounded-[6px] bg-(--c-tint) px-3.5 py-3 text-[14px] leading-snug text-(--c-tint-ink)">
+                <p className="rounded-[3px] bg-(--c-tint) px-3.5 py-3 text-[14px] leading-snug text-(--c-tint-ink)">
                   Вас {guests}: вся яхта Marmoris 68 на {Y_WHOLE_MAX} гостей стоит ${Y_WHOLE_USD[d.tour]}, и на борту не будет чужих людей.{" "}
                   <button type="button" onClick={() => set("seat", "whole")} className="font-bold underline underline-offset-2">
                     Выбрать всю яхту
@@ -455,7 +455,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
                   onChange={(e) => set("comment", e.target.value)}
                   rows={2}
                   placeholder="Вегетарианцы, коляска, хотим места рядом"
-                  className="w-full rounded-[6px] border border-[#b6c4d6] bg-white px-3.5 py-3 text-[17px] outline-none focus:border-(--c-primary)"
+                  className="w-full rounded-[3px] border border-[#b6c4d6] bg-white px-3.5 py-3 text-[17px] outline-none focus:border-(--c-primary)"
                 />
               </Field>
             </>
@@ -463,7 +463,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
 
           {stepId === "check" && (
             <>
-              <div className="divide-y divide-(--c-border) rounded-[8px] border border-(--c-border) bg-white">
+              <div className="divide-y divide-(--c-border) rounded-[3px] border border-(--c-border) bg-white">
                 <Summary title="Когда" onEdit={() => go(1)}>
                   {d.date && yDateRu(d.date)} · {Y_TOURS.find((t) => t.id === d.tour)!.title}, {Y_TOURS.find((t) => t.id === d.tour)!.time}
                 </Summary>
@@ -483,7 +483,7 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
                 </Summary>
               </div>
 
-              <div className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3.5 text-[15px]" aria-live="polite">
+              <div className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3.5 text-[15px]" aria-live="polite">
                 <Row label={d.seat === "whole" ? "Вся яхта" : "Места"} value={`$${q.seatsUsd}`} />
                 {d.transfer && <Row label="Трансфер" value={q.transferUsd === null ? "посчитаем" : q.transferUsd === 0 ? "бесплатно" : `$${q.transferUsd}`} />}
                 <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-(--c-border) pt-2.5 text-[19px] font-extrabold">
@@ -528,10 +528,10 @@ export function YachtWizard({ intro }: { intro: React.ReactNode }) {
 // ---------- мелкие части ----------
 
 const PRIMARY_BTN =
-  "h-14 flex-1 rounded-[6px] bg-(--c-accent) px-5 text-[17px] font-extrabold text-white shadow-[0_6px_16px_rgb(232_137_43/0.35)] transition active:scale-[0.99] disabled:opacity-60"
+  "h-14 flex-1 rounded-[3px] bg-(--c-accent) px-5 text-[17px] font-extrabold text-white shadow-[0_6px_16px_rgb(232_137_43/0.35)] transition active:scale-[0.99] disabled:opacity-60"
 const BACK_BTN =
-  "h-14 w-14 shrink-0 rounded-[6px] border border-[#b6c4d6] bg-white text-[22px] font-bold text-(--c-primary) active:bg-(--c-bg-2) disabled:opacity-50"
-const WA_BTN = "flex h-13 w-full items-center justify-center gap-2 rounded-[6px] bg-[#25d366] text-[16px] font-extrabold text-white"
+  "h-14 w-14 shrink-0 rounded-[3px] border border-[#b6c4d6] bg-white text-[22px] font-bold text-(--c-primary) active:bg-(--c-bg-2) disabled:opacity-50"
+const WA_BTN = "flex h-13 w-full items-center justify-center gap-2 rounded-[3px] bg-[#25d366] text-[16px] font-extrabold text-white"
 
 function Footer({ children }: { children: React.ReactNode }) {
   return (
@@ -563,7 +563,7 @@ function Choice({ active, onClick, title, note, price, square }: { active: boole
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex w-full items-start gap-3 rounded-[6px] border px-3.5 py-3 text-left transition-colors ${
+      className={`flex w-full items-start gap-3 rounded-[3px] border px-3.5 py-3 text-left transition-colors ${
         active ? "border-(--c-primary) bg-[#eaf4f5] shadow-[inset_0_0_0_1px_var(--c-primary)]" : "border-[#b6c4d6] bg-white"
       }`}
     >
@@ -583,7 +583,7 @@ function Choice({ active, onClick, title, note, price, square }: { active: boole
 
 function Counter({ id, title, note, value, min, max, onChange }: { id: string; title: string; note: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
   return (
-    <div id={`y-${id}`} className="flex items-center justify-between gap-3 rounded-[6px] border border-[#b6c4d6] bg-white px-4 py-3">
+    <div id={`y-${id}`} className="flex items-center justify-between gap-3 rounded-[3px] border border-[#b6c4d6] bg-white px-4 py-3">
       <span className="text-[16px] font-bold">
         {title}
         <span className="block text-[13px] font-normal text-(--c-muted)">{note}</span>
@@ -608,7 +608,7 @@ function StepBtn({ label, onClick, disabled, children }: { label: string; onClic
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex size-11 items-center justify-center rounded-[6px] bg-(--c-primary) text-[22px] leading-none font-bold text-white active:scale-95 disabled:opacity-35"
+      className="flex size-11 items-center justify-center rounded-[3px] bg-(--c-primary) text-[22px] leading-none font-bold text-white active:scale-95 disabled:opacity-35"
     >
       {children}
     </button>
@@ -643,5 +643,5 @@ function Err({ text }: { text?: string }) {
 }
 
 function Problem({ text }: { text: string }) {
-  return <p className="rounded-[6px] bg-[#fbe4dc] px-4 py-3 text-[14px] font-semibold text-[#8a2f16]">{text}</p>
+  return <p className="rounded-[3px] bg-[#fbe4dc] px-4 py-3 text-[14px] font-semibold text-[#8a2f16]">{text}</p>
 }

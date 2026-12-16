@@ -157,7 +157,7 @@ export function LocationDetailSheet({
               aria-label="Предыдущее место"
               disabled={!hasPrev}
               onClick={() => go(-1)}
-              className="flex h-9 items-center gap-0.5 rounded-full px-3 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-muted disabled:opacity-30"
+              className="flex h-9 items-center gap-0.5 rounded-[3px] px-3 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-muted disabled:opacity-30"
             >
               <ChevronLeftIcon className="size-4" />
               Назад
@@ -170,7 +170,7 @@ export function LocationDetailSheet({
               aria-label="Следующее место"
               disabled={!hasNext}
               onClick={() => go(1)}
-              className="flex h-9 items-center gap-0.5 rounded-full px-3 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-muted disabled:opacity-30"
+              className="flex h-9 items-center gap-0.5 rounded-[3px] px-3 text-sm font-medium text-foreground/80 ring-1 ring-border transition hover:bg-muted disabled:opacity-30"
             >
               Дальше
               <ChevronRightIcon className="size-4" />

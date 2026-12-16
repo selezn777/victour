@@ -62,7 +62,7 @@ export function NavProgress() {
       </div>
       {state === "spinner" && (
         <div className="pointer-events-none fixed inset-0 z-[299] flex items-center justify-center bg-background/40 backdrop-blur-[1px]">
-          <div className="flex items-center gap-2 rounded-full bg-card/90 px-4 py-2.5 text-sm text-foreground shadow-lg ring-1 ring-border">
+          <div className="flex items-center gap-2 rounded-[3px] bg-card/90 px-4 py-2.5 text-sm text-foreground shadow-lg ring-1 ring-border">
             <Loader2Icon className="size-5 animate-spin text-primary" />
             Загружаем…
           </div>

@@ -110,7 +110,7 @@ function FilterPill({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1.5 text-sm transition-colors",
+        "rounded-[3px] border px-3 py-1.5 text-sm transition-colors",
         active ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted",
       )}
     >

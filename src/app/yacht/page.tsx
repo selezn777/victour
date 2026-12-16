@@ -61,7 +61,7 @@ function Intro() {
       </div>
 
       <div className="space-y-3.5 px-4 pt-4">
-        <section className="flex items-center justify-between gap-4 rounded-[8px] bg-(--c-primary) px-4 py-3.5 text-white">
+        <section className="flex items-center justify-between gap-4 rounded-[3px] bg-(--c-primary) px-4 py-3.5 text-white">
           <p className="text-[15px] leading-snug opacity-95">
             Закат, ужин и салют <b className="text-(--c-on-primary)">с воды, а не из толпы</b> на набережной
           </p>
@@ -78,13 +78,13 @@ function Intro() {
             { src: slide, alt: "Горка с яхты в море" },
             { src: fireworks, alt: "Салют у Моста поцелуев" },
           ].map((p) => (
-            <div key={p.alt} className="relative aspect-square overflow-hidden rounded-[6px]">
+            <div key={p.alt} className="relative aspect-square overflow-hidden rounded-[3px]">
               <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes="33vw" className="object-cover" />
             </div>
           ))}
         </div>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
           <h2 className={H2}>Что входит</h2>
           <ul className="mt-2 space-y-2">
             {INCLUDED.map((x) => (
@@ -99,7 +99,7 @@ function Intro() {
           </p>
         </section>
 
-        <section className="rounded-[8px] border border-(--c-border) bg-white px-4 py-3">
+        <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
           <h2 className={H2}>Цены со взрослого</h2>
           <table className="mt-2 w-full text-[15px]">
             <thead>
@@ -134,7 +134,7 @@ function Intro() {
           </p>
         </section>
 
-        <section className="rounded-[8px] border border-[#f0c99a] bg-(--c-tint) px-4 py-3 text-(--c-tint-ink)">
+        <section className="rounded-[3px] border border-[#f0c99a] bg-(--c-tint) px-4 py-3 text-(--c-tint-ink)">
           <b className="block text-[16px]">🎂 День рождения на яхте</b>
           <p className="mt-1 text-[14.5px] leading-snug">Отметьте в заявке, и на борту будут торт и фотоуголок с шарами. Бесплатно.</p>
         </section>

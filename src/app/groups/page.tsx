@@ -106,7 +106,7 @@ export default async function GroupsPage() {
             <a
               key={c.id}
               href={`#cat-${c.id}`}
-              className="shrink-0 rounded-full border border-(--c-border) bg-white px-4 py-2 text-[13.5px] font-bold text-(--c-primary)"
+              className="shrink-0 rounded-[3px] border border-(--c-border) bg-white px-4 py-2 text-[13.5px] font-bold text-(--c-primary)"
             >
               {c.title}
             </a>

@@ -66,7 +66,7 @@ export function TourBottomBar({
         >
           <MessageCircleIcon className="size-5" />
         </a>
-        <Button type="button" size="lg" className="h-11 shrink-0 rounded-full px-5" onClick={onCtaClick}>
+        <Button type="button" size="lg" className="h-11 shrink-0 rounded-[3px] px-5" onClick={onCtaClick}>
           {ctaLabel}
         </Button>
       </div>

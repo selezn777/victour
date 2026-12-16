@@ -92,7 +92,7 @@ export function TourGridButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="absolute top-3 left-3 z-20 flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3.5 text-sm font-semibold text-white shadow-lg backdrop-blur-md active:scale-95"
+        className="absolute top-3 left-3 z-20 flex h-9 items-center gap-1.5 rounded-[3px] border border-white/15 bg-black/45 px-3.5 text-sm font-semibold text-white shadow-lg backdrop-blur-md active:scale-95"
       >
         <LayoutGridIcon className="size-4" />
         Все туры

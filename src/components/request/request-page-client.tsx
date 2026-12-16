@@ -754,7 +754,7 @@ export function RequestPageClient({
                 <button
                   type="button"
                   onClick={() => setCarPhotosOpen(null)}
-                  className="mt-3 rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
+                  className="mt-3 rounded-[3px] bg-white px-5 py-2 text-sm font-semibold text-black"
                 >
                   Закрыть
                 </button>
@@ -800,7 +800,7 @@ export function RequestPageClient({
                             aria-pressed={contactChannel === c.code}
                             onClick={() => setContactChannel(c.code)}
                             className={cn(
-                              "rounded-full border px-3 py-1.5 text-sm transition-colors",
+                              "rounded-[3px] border px-3 py-1.5 text-sm transition-colors",
                               contactChannel === c.code
                                 ? "border-primary bg-primary/10 text-primary"
                                 : "border-border hover:bg-muted",

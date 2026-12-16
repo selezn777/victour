@@ -48,13 +48,13 @@ export function ReviewCard({ review, hideTarget }: { review: Review; hideTarget?
           {review.tourTitle && hideTarget !== "tour" && (
             <Link
               href={reviewTourHref(review.tourSlug ?? "")}
-              className="rounded-full bg-muted px-2.5 py-1 hover:underline"
+              className="rounded-[3px] bg-muted px-2.5 py-1 hover:underline"
             >
               {review.tourTitle}
             </Link>
           )}
           {review.guideName && hideTarget !== "guide" && (
-            <span className="rounded-full bg-muted px-2.5 py-1">Гид {review.guideName}</span>
+            <span className="rounded-[3px] bg-muted px-2.5 py-1">Гид {review.guideName}</span>
           )}
         </div>
       ) : null}

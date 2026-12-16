@@ -29,7 +29,7 @@ export function ResortSwitcher() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+        className="flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
       >
         <MapPinIcon className="size-3 text-primary sm:size-3.5" />
         {current ? current.label : "Выбрать курорт"}
@@ -75,7 +75,7 @@ export function ResortPicker({ className = "" }: { className?: string }) {
             key={r.id}
             type="button"
             onClick={() => setResort(r.id)}
-            className="rounded-full border border-primary/60 px-6 py-4 font-heading text-xl font-semibold transition-colors hover:bg-primary hover:text-primary-foreground active:bg-primary/85"
+            className="rounded-[3px] border border-primary/60 px-6 py-4 font-heading text-xl font-semibold transition-colors hover:bg-primary hover:text-primary-foreground active:bg-primary/85"
           >
             {r.label}
           </button>

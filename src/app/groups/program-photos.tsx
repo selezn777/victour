@@ -59,7 +59,7 @@ export function ProgramPhotos({ photos, title }: { photos: string[]; title: stri
           >
             ›
           </button>
-          <span className="absolute top-2 right-2 rounded-full bg-black/45 px-2 py-0.5 text-[11.5px] font-bold text-white tabular-nums">
+          <span className="absolute top-2 right-2 rounded-[3px] bg-black/45 px-2 py-0.5 text-[11.5px] font-bold text-white tabular-nums">
             {i + 1}/{n}
           </span>
           <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">

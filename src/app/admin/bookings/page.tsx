@@ -170,7 +170,7 @@ export default async function AdminBookingsPage() {
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                  className={`rounded-[3px] px-2.5 py-1 text-xs font-medium ${
                     booking.payment_status === "confirmed"
                       ? "bg-primary/10 text-primary"
                       : "bg-muted text-muted-foreground"
@@ -178,7 +178,7 @@ export default async function AdminBookingsPage() {
                 >
                   {PAYMENT_STATUS_LABELS[booking.payment_status] ?? booking.payment_status}
                 </span>
-                <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
+                <span className="rounded-[3px] bg-muted px-2.5 py-1 text-xs font-medium">
                   {STATUS_LABELS[booking.status] ?? booking.status}
                 </span>
               </div>

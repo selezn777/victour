@@ -25,7 +25,7 @@ export function GuideCard({ guide }: { guide: Guide }) {
         {guide.specialties.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {guide.specialties.slice(0, 3).map((s) => (
-              <span key={s} className="rounded-full border border-white/30 px-2.5 py-1 text-xs">
+              <span key={s} className="rounded-[3px] border border-white/30 px-2.5 py-1 text-xs">
                 {s}
               </span>
             ))}

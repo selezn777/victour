@@ -163,7 +163,7 @@ function TripCard({ t }: { t: Trip }) {
   return (
     <section
       id={t.id}
-      className="overflow-hidden rounded-[10px] border border-(--c-border) bg-white"
+      className="overflow-hidden rounded-[3px] border border-(--c-border) bg-white"
     >
       <div className="relative h-[200px]">
         <Image
@@ -188,20 +188,20 @@ function TripCard({ t }: { t: Trip }) {
       <div className="space-y-3 px-4 py-3.5">
         <p className="text-[15px] leading-snug">{t.idea}</p>
         <div className="flex flex-wrap gap-2 tabular-nums">
-          <div className="rounded-[8px] bg-(--c-primary) px-3 py-2 text-white">
+          <div className="rounded-[3px] bg-(--c-primary) px-3 py-2 text-white">
             <span className="block text-[12px] opacity-85">
               своей компанией, с человека
             </span>
             <b className={`${SERIF} text-[24px] leading-none`}>${t.own}</b>
           </div>
-          <div className="rounded-[8px] border border-(--c-border) px-3 py-2">
+          <div className="rounded-[3px] border border-(--c-border) px-3 py-2">
             <span className="block text-[12px] text-(--c-muted)">
               в мини-группе
             </span>
             <b className={`${SERIF} text-[24px] leading-none`}>${t.group}</b>
           </div>
           {t.child && (
-            <div className="rounded-[8px] border border-(--c-border) px-3 py-2">
+            <div className="rounded-[3px] border border-(--c-border) px-3 py-2">
               <span className="block text-[12px] text-(--c-muted)">
                 ребёнок
               </span>
@@ -209,7 +209,7 @@ function TripCard({ t }: { t: Trip }) {
             </div>
           )}
         </div>
-        <details className="group rounded-[8px] bg-(--c-bg) px-3 py-2">
+        <details className="group rounded-[3px] bg-(--c-bg) px-3 py-2">
           <summary className="cursor-pointer list-none text-[15px] font-semibold text-(--c-primary-2)">
             Программа по дням{" "}
             <span className="inline-block transition-transform group-open:rotate-180">
@@ -234,7 +234,7 @@ function TripCard({ t }: { t: Trip }) {
           href={waHref(t)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-[8px] bg-[#25d366] px-4 py-3 text-[16px] font-bold text-white"
+          className="flex items-center justify-center gap-2 rounded-[3px] bg-[#25d366] px-4 py-3 text-[16px] font-bold text-white"
         >
           <WhatsAppIcon className="size-5 fill-white" /> Узнать даты и места
         </a>
@@ -292,7 +292,7 @@ export default function AbroadPage() {
         </div>
 
         <div className="space-y-4 px-4 pt-4 pb-8">
-          <section className="rounded-[10px] border border-(--c-border) bg-white px-4 py-3">
+          <section className="rounded-[3px] border border-(--c-border) bg-white px-4 py-3">
             <h2 className={H2}>Как это устроено</h2>
             <p className="mt-1.5 text-[15px] leading-snug">
               Устали от пляжа или хотите увидеть ещё одну страну, пока вы здесь?

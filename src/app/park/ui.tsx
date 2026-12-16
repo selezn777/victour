@@ -197,7 +197,7 @@ export function TicketCard({
   children?: React.ReactNode
 }) {
   return (
-    <div className={`${CARD} flex h-full flex-col rounded-[22px] p-3.5`}>
+    <div className={`${CARD} flex h-full flex-col rounded-[3px] p-3.5`}>
       <div className="min-h-[2.4em] text-[11px] leading-[1.2] font-bold tracking-[0.1em] text-balance text-(--c-primary-2) uppercase">
         {label}
       </div>

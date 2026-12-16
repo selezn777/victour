@@ -99,7 +99,7 @@ export function TripsClient() {
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           <Link
             href="/tours"
-            className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90"
+            className="rounded-[3px] bg-primary px-6 py-3 font-semibold text-primary-foreground hover:opacity-90"
           >
             Выбрать тур
           </Link>
@@ -107,7 +107,7 @@ export function TripsClient() {
             href={PARK_WHATSAPP.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-border px-6 py-3 font-semibold hover:bg-muted"
+            className="rounded-[3px] border border-border px-6 py-3 font-semibold hover:bg-muted"
           >
             WhatsApp {PARK_WHATSAPP.display}
           </a>
@@ -156,7 +156,7 @@ function TripCard({ trip, compact = false }: { trip: Trip; compact?: boolean }) 
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-5">
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${st.tone}`}>
+        <span className={`rounded-[3px] px-3 py-1 text-xs font-semibold ${st.tone}`}>
           {trip.kind === "park" && !compact ? "Заявка на билеты" : st.label}
         </span>
         {left && <span className="text-sm font-semibold text-primary">{left}</span>}
@@ -269,7 +269,7 @@ function ChangeRequest({ trip }: { trip: Trip }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="w-full rounded-full border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted sm:w-auto"
+          className="w-full rounded-[3px] border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted sm:w-auto"
         >
           ✏️ Изменить дату, людей или отель
         </button>
@@ -316,11 +316,11 @@ function ChangeRequest({ trip }: { trip: Trip }) {
           type="button"
           onClick={send}
           disabled={!text.trim() || state === "sending"}
-          className="flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:flex-none"
+          className="flex-1 rounded-[3px] bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50 sm:flex-none"
         >
           {state === "sending" ? "Отправляем..." : "Отправить Виктору"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-full px-4 py-2.5 text-sm hover:bg-muted">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-[3px] px-4 py-2.5 text-sm hover:bg-muted">
           Отмена
         </button>
       </div>

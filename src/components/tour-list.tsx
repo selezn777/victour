@@ -46,11 +46,11 @@ export function TourList({ tours: allTours }: { tours: CatalogTour[] }) {
                   )}
                   <div className="absolute top-3 left-3 flex flex-wrap gap-2">
                     {BESTSELLERS.has(t.slug) && (
-                      <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold tracking-wide text-zinc-900 uppercase shadow">
+                      <span className="rounded-[3px] bg-amber-400 px-2.5 py-0.5 text-xs font-bold tracking-wide text-zinc-900 uppercase shadow">
                         ★ Бестселлер
                       </span>
                     )}
-                    <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-xs text-white backdrop-blur-sm">{t.durationLabel}</span>
+                    <span className="rounded-[3px] bg-black/55 px-2.5 py-0.5 text-xs text-white backdrop-blur-sm">{t.durationLabel}</span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5 px-4 pt-3.5 pb-4">
