@@ -24,7 +24,26 @@ const TICKETS_PQ = [
   { href: "/phuquoc?t=pq_honthom", label: "🚡 Канатка на Хон Тхом" },
 ];
 
-const ITEM = "rounded-md px-2 py-2.5 font-heading text-base hover:bg-muted";
+// Соцсети: пустая строка = кнопка не показывается (ждём ссылки от Виктора)
+const SOCIAL_YOUTUBE = "";
+const SOCIAL_WHATSAPP = "";
+
+function Tile({ href, bg, fg = "#fff", title, sub, small, external }: { href: string; bg: string; fg?: string; title: string; sub?: string; small?: boolean; external?: boolean }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      style={{ background: bg, color: fg }}
+      className={`flex items-center justify-between rounded-[3px] px-4 font-heading font-bold transition-[transform,filter] duration-100 active:translate-y-px active:brightness-90 ${small ? "py-3 text-base" : "py-4 text-xl"}`}
+    >
+      <span>
+        {title}
+        {sub && <span className="block text-sm font-medium opacity-85">{sub}</span>}
+      </span>
+      {!small && <span aria-hidden>→</span>}
+    </a>
+  );
+}
 
 // Бургер-меню сайта — общее для SiteHeader и хедера промо-лендинга /park.
 // settings/guide необязательны: /park статический и курсы/гида не грузит.
@@ -66,7 +85,7 @@ export function SiteMenu({
       <SheetContent
         side="right"
         // Меню длиннее экрана телефона: своя прокрутка, иначе нижние пункты недоступны (Виктор 10.12)
-        className="overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] [-webkit-overflow-scrolling:touch]"
+        className="w-full! max-w-none! sm:max-w-none! overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] [-webkit-overflow-scrolling:touch]"
         style={
           accent
             ? ({
@@ -85,103 +104,49 @@ export function SiteMenu({
             ВикТур
           </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 px-4">
-          <AccountMenuRow />
-          <Link href="/trips" className={ITEM}>
-            🧳 Мои поездки
-          </Link>
-          <div className="my-2 border-t border-border" />
-          {/* Главный пункт: крупная залитая кнопка, туда в первую очередь ведём людей */}
-          <Link
-            href="/tours"
-            className="my-2 flex items-center justify-between rounded-2xl bg-[#d9a73e] px-4 py-5 font-heading text-2xl font-bold text-[#2a1d05] shadow-[0_4px_0_#a87b22] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
-          >
-            <span>Наши туры</span>
-            <span aria-hidden>→</span>
-          </Link>
-          {/* Виктор 14.11: фаст-трек - второе главное направление, отдельная кнопка другим цветом */}
+        {/* Виктор 16.12: меню на весь экран, крупные плитки друг за другом, каждая своим цветом,
+            скругление максимум 3px - сразу понятно, куда нажимать */}
+        <nav className="flex flex-col gap-2 px-4 pb-4">
+          <Tile href="/tours" bg="#d9a73e" fg="#2a1d05" title="Наши туры" sub="своя машина и гид, только ваша компания" />
           {(resort === "phuquoc" || !resort) && (
-            <a
-              href="/fasttrack"
-              className="mb-2 flex items-center justify-between rounded-2xl bg-[#1f5f9e] px-4 py-4 font-heading text-xl font-bold text-white shadow-[0_4px_0_#123d68] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
-            >
-              <span>
-                ✈️ Фаст-трек
-                <span className="block text-sm font-medium opacity-85">
-                  аэропорт Фукуока без очереди
-                </span>
-              </span>
-              <span aria-hidden>→</span>
-            </a>
+            <Tile href="/yacht" bg="#0e4a5c" title="🛥 Своя яхта" sub="закат, ужин и салют с моря" />
           )}
-          {/* Виктор 02.12: яхта Marmoris - «наш очень важный продукт», своя кнопка */}
           {(resort === "phuquoc" || !resort) && (
-            <a
-              href="/yacht"
-              className="mb-2 flex items-center justify-between rounded-2xl bg-[#0e4a5c] px-4 py-4 font-heading text-xl font-bold text-white shadow-[0_4px_0_#072a35] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
-            >
-              <span>
-                🛥 Яхта Marmoris
-                <span className="block text-sm font-medium opacity-85">
-                  закат, ужин и салют с моря
-                </span>
-              </span>
-              <span aria-hidden>→</span>
-            </a>
+            <Tile href="/fasttrack" bg="#1f5f9e" title="✈️ Фаст-трек" sub="аэропорт Фукуока без очереди" />
           )}
-          {/* Виктор 10.12: «не вижу наших международных туров» - Ангкор, Бангкок, Ханой, Бокор (Veles) */}
-          <a
-            href="/abroad"
-            className="mb-2 flex items-center justify-between rounded-2xl bg-[#5b3a1e] px-4 py-4 font-heading text-xl font-bold text-white shadow-[0_4px_0_#3a2411] transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-none"
-          >
-            <span>
-              🌏 За границу с Фукуока
-              <span className="block text-sm font-medium opacity-85">
-                Ангкор, Бангкок, Ханой, Бокор
-              </span>
-            </span>
-            <span aria-hidden>→</span>
-          </a>
-          {/* Групповые выезды пока только на Фукуоке */}
+          <Tile href="/abroad" bg="#5b3a1e" title="🌏 За границу с Фукуока" sub="Ангкор, Бангкок, Ханой, Бокор" />
           {(resort === "phuquoc" || !resort) && (
-            <Link href="/groups" className={ITEM}>
-              👥 Групповые выезды на Фукуоке
-            </Link>
+            <Tile href="/groups" bg="#3f6b3a" title="👥 Групповые выезды" sub="расписание и свободные места" />
           )}
-          {/* Обычные <a>, не Link: /park и /phuquoc читают направление из ?t= при загрузке */}
-          {tickets.map((t) => (
-            <a key={t.href} href={t.href} className={ITEM}>
-              {t.label}
-            </a>
+          {tickets.map((t, i) => (
+            <Tile key={t.href} href={t.href} bg={i % 2 ? "#6b4f8a" : "#7a3e5c"} title={t.label} />
           ))}
-          <Link href="/guides" className={ITEM}>
-            Гиды
-          </Link>
-          <Link href="/reviews" className={ITEM}>
-            Отзывы
-          </Link>
-          <Link href="/blog" className={ITEM}>
-            Полезное
-          </Link>
-          <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-xs text-muted-foreground">
+          <div className="grid grid-cols-2 gap-2">
+            <Tile href="/reviews" bg="#8a5a2b" title="⭐ Отзывы" small />
+            <Tile href="/blog" bg="#2f5d62" title="📖 Полезное" small />
+            <Tile href="/guides" bg="#4a4a6a" title="🧭 Гиды" small />
+            <Tile href="/trips" bg="#555" title="🧳 Мои поездки" small />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Tile href="https://www.instagram.com/viktor_vietnam/" bg="#c13584" title="Instagram" small external />
+            {SOCIAL_YOUTUBE && <Tile href={SOCIAL_YOUTUBE} bg="#c4302b" title="YouTube" small external />}
+            {SOCIAL_WHATSAPP && <Tile href={SOCIAL_WHATSAPP} bg="#25a35a" title="WhatsApp" small external />}
+          </div>
+          <AccountMenuRow />
+          <div className="mt-2 flex flex-col gap-1 border-t border-border pt-3 text-xs text-muted-foreground">
             {settings && (
               <span>$1 = {formatVndFromUsd(1, settings.usdVndRate)}</span>
+            )}
+            {guide && (
+              <Link href={`/guides/${guide.id}`} className="hover:underline">
+                Гид {guide.name} →
+              </Link>
             )}
             <Link href="/privacy" className="mt-1 hover:underline">
               Политика конфиденциальности
             </Link>
           </div>
         </nav>
-        {guide && (
-          <div className="mt-auto border-t border-border p-4">
-            <Link
-              href={`/guides/${guide.id}`}
-              className="text-sm text-primary hover:underline"
-            >
-              Гид {guide.name} →
-            </Link>
-          </div>
-        )}
       </SheetContent>
     </Sheet>
   );
