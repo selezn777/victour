@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils"
 // на телефоне один выпадающий список (системный барабан), на компьютере вкладки
 // с квадратными скруглениями как на сайте.
 const TABS = [
-  { href: "/admin/clients", label: "CRM: лиды и фаст-трек" },
+  { href: "/admin/clients", label: "Туры и обязательства" },
+  { href: "/admin/clients?tab=leads", label: "CRM: лиды и фаст-трек" },
   { href: "/admin/clients?tab=tickets", label: "Билеты в парки" },
   { href: "/admin/clients?tab=pay", label: "Оплаты" },
   { href: "/admin/clients?tab=prep", label: "Подготовка туров" },
@@ -34,7 +35,7 @@ function AdminNavInner() {
   const params = useSearchParams()
   const router = useRouter()
   const tab = params.get("tab")
-  const current = pathname === "/admin/clients" && (tab === "tickets" || tab === "marmoris" || tab === "prep" || tab === "pay") ? `/admin/clients?tab=${tab}` : pathname
+  const current = pathname === "/admin/clients" && (tab === "leads" || tab === "tickets" || tab === "marmoris" || tab === "prep" || tab === "pay") ? `/admin/clients?tab=${tab}` : pathname
   const active = TABS.find((t) => t.href === current) ?? TABS.find((t) => current.startsWith(`${t.href.split("?")[0]}/`))
 
   return (
