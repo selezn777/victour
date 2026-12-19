@@ -92,21 +92,31 @@ export function TripPlan({clients,snapshot}:{clients:CrmClient[];snapshot?:Feed}
  const rows=feed.rows, main=rows.filter(x=>x.data.group===groups[0]), today0=snapshot?feed.checked.slice(0,10):today()
  const active=main.filter(x=>!closed(x.data)), pending=active.filter(x=>x.data.due&&x.data.due<=today0)
  const guests=(list:Row[])=>Array.from(new Set(list.map(x=>x.data.guest)))
+ const general=mode==="Все сроки"||mode==="Обещания"||mode==="Пропущено"
+ const pool=rows.filter(r=>!closed(r.data))
+ const reply=(r:Pick<Row,"data">)=>r.data.tasks.some(t=>!t.ok&&t.text.startsWith("Диалог ·"))
+ const expired=(r:Row)=>!!r.data.due&&r.data.due<today0
+ const paidFirst=(r:Row)=>r.data.cash>0||r.data.group==="Туры"&&r.data.stage!=="Запрос"?0:r.data.group==="Аэропорт"?1:2
+ const focus=(m:string)=>{reset(groups[0]);show(m)}
  const inGroup=rows.filter(x=>x.data.group===group)
- const view=rows.filter(({data:p})=>(mode==="Вода"?["Яхта","Катер"].includes(p.kind):p.group===group)&&(!name||name===p.guest)&&(!day||p.date===day)&&(!q||JSON.stringify(p).toLowerCase().includes(q.toLowerCase().trim()))&&(mode!=="Проверить"||(!closed(p)&&p.due&&p.due<=today0)))
- .sort((a,b)=>by(mode==="Деньги"?a.data.pay:a.data.date,mode==="Деньги"?b.data.pay:b.data.date)||by(a.data.date,b.data.date)||a.data.guest.localeCompare(b.data.guest))
+ const view=rows.filter(({data:p})=>(general?!closed(p)&&(mode==="Все сроки"||mode==="Обещания"&&reply({data:p})||mode==="Пропущено"&&!!p.due&&p.due<today0):mode==="Вода"?["Яхта","Катер"].includes(p.kind):p.group===group)&&(!name||name===p.guest)&&(!day||p.date===day)&&(!q||JSON.stringify(p).toLowerCase().includes(q.toLowerCase().trim()))&&(mode!=="Проверить"||(!closed(p)&&p.due&&p.due<=today0)))
+ .sort((a,b)=>general?by(a.data.due,b.data.due)||paidFirst(a)-paidFirst(b)||by(a.data.date,b.data.date):by(mode==="Деньги"?a.data.pay:a.data.date,mode==="Деньги"?b.data.pay:b.data.date)||by(a.data.date,b.data.date)||a.data.guest.localeCompare(b.data.guest))
  const linked=new Set(rows.map(r=>r.client_id))
  const fresh=source.filter(c=>!linked.has(c.id)&&c.status!=="lost"&&(!c.date_from||[c.date_from,c.date_to||""].sort().reverse()[0]>=today0)&&
   (c.status==="booked"||c.status==="on_arrival"||/предоплат[ау] (получ|внес)|оплат[ау] получ|деньги (дошли|получены)/i.test(c.note||""))&&!/дубль/i.test(c.note||""))
  const overlaps=Array.from(new Set(active.filter(x=>x.data.date&&x.data.date>=today0&&guests(active.filter(z=>z.data.date===x.data.date)).length>1).map(x=>x.data.date))).sort()
  const nextTrip=active.filter(x=>x.data.date>=today0&&x.data.stage!=="Запрос").sort((a,b)=>by(a.data.date,b.data.date))[0]?.data
- const limit=mode==="Вода"?rows.filter(x=>["Яхта","Катер"].includes(x.data.kind)):inGroup
+ const limit=general?pool:mode==="Вода"?rows.filter(x=>["Яхта","Катер"].includes(x.data.kind)):inGroup
  const sumset=view.filter(x=>x.data.stage!=="Отменено")
  function jump(d:string){reset(groups[0]);onDay(d);reveal(true)}
  return <section className="vt-plan">
  <div className="vt-head"><div><div className="vt-eye">ФУКУОК · {short(today0)} · UTC+7</div><h2>Контроль туров</h2>
  <p>{snapshot?"Снимок для просмотра. Изменения доступны в CRM.":"Приоритет у гостей с оплатой. Дополнительные запросы отмечены отдельно."}</p></div>
  {snapshot?<a href="https://victour.online/admin/clients" target="_blank" rel="noreferrer">Открыть CRM ↗</a>:<button onClick={()=>open(blank(group))}>+ Добавить день</button>}</div>
+ <div className="vt-queue">
+ {([["Все сроки",pool.length,"Все разделы по сроку задачи"],["Пропущено",pool.filter(expired).length,"Просроченные проверки"],["Обещания",pool.filter(reply).length,"Вопросы и обещания в Direct"]] as const).map(([m,n,desc])=><button key={m} className={mode===m?"selected":""} onClick={()=>focus(m)}><b>{m} · {n}</b><small>{desc}</small></button>)}
+ </div>
+ {general&&<div className="vt-note"><b>{mode} · {view.length} записей</b><p>Сначала ближайший срок проверки, внутри дня — обязательства по турам. Дата выезда указана в карточке. Выполненные пункты отметьте в действиях. Чтобы добавить вопрос в «Обещания», начните действие с «Диалог ·».</p></div>}
  <div className="vt-stats">
  <button onClick={()=>reset(groups[0])}><b>{guests(main).length} групп</b><small>{main.length} записей с учётом пожеланий</small></button>
  <button onClick={()=>{reset(groups[0]);show("Проверить")}}><b>{pending.length} к проверке</b><small>Срок сегодня или прошёл</small></button>
@@ -123,7 +133,8 @@ export function TripPlan({clients,snapshot}:{clients:CrmClient[];snapshot?:Feed}
  {rows.some(x=>x.changed)&&<div className="vt-alert">Изменились карточки CRM. Сверить {guests(rows.filter(r=>r.changed)).join(", ")}.</div>}
  {error&&<div role="alert" className="vt-alert">{error} <button onClick={refresh}>Обновить</button></div>}
  {edit&&<div role="dialog" aria-label="Редактор программы" className="vt-modal"><div>{error&&<p className="vt-alert">{error}</p>}<Editor row={edit} clients={source} close={()=>open(null)} save={save} busy={busy}/></div></div>}
- <div className="vt-nav">{groups.map(g=><button key={g} className={group===g&&mode!=="Вода"?"selected":""} onClick={()=>reset(g)}>{g==="Туры"?"Оплатившие":g==="Аэропорт"?"Фаст-треки и машины":g} · {rows.filter(r=>r.data.group===g).length}</button>)}<button className={mode==="Вода"?"selected":""} onClick={()=>{reset(groups[0]);show("Вода");reveal(true)}}>Все катера и яхты</button></div>
+ <div className="vt-nav">{groups.map(g=><button key={g} className={!general&&group===g&&mode!=="Вода"?"selected":""} onClick={()=>reset(g)}>{g==="Туры"?"Оплатившие":g==="Аэропорт"?"Фаст-треки и машины":g} · {rows.filter(r=>r.data.group===g).length}</button>)}<button className={mode==="Вода"?"selected":""} onClick={()=>{reset(groups[0]);show("Вода");reveal(true)}}>Все катера и яхты</button></div>
+ {general&&<div className="vt-flex vt-toolbar"><button onClick={()=>{search("");pick("");onDay("")}}>Очистить поиск</button><button onClick={()=>window.print()}>Печать отчёта</button></div>}
  <div className="vt-tools">
  <input placeholder="Гость, услуга или агент" aria-label="Поиск" value={q} onChange={e=>search(e.target.value)}/>
  <select value={name} aria-label="Гость" onChange={e=>pick(e.target.value)}><option value="">Все гости</option>{opts(guests(limit).sort())}</select>
@@ -134,18 +145,19 @@ export function TripPlan({clients,snapshot}:{clients:CrmClient[];snapshot?:Feed}
  {mode==="Вода"&&<div className="vt-note">Запросы без платежа помечены «Наблюдение». Сначала проверить согласие, доступность и оплату.</div>}
  {view.length===0&&<p className="vt-note">Совпадений нет. Сбросьте фильтры или выберите другой раздел.</p>}
  {view.map((r,i)=>{
- const p=r.data,d=mode==="Деньги"?p.pay:p.date,prev=view[i-1]?.data,heading=!prev||d!==(mode==="Деньги"?prev.pay:prev.date)
+ const p=r.data,d=general?p.due:mode==="Деньги"?p.pay:p.date,prev=view[i-1]?.data,heading=!prev||d!==(general?prev.due:mode==="Деньги"?prev.pay:prev.date)
  const full=all?folder!==r.id:folder===r.id, overdue=!closed(p)&&p.due&&p.due<=today0,crm=source.find(c=>c.id===r.client_id)
  const signals=feed.events.filter(e=>p.refs.split(/\s+/).includes(e.id))
  return <div key={r.id}>
- {heading&&<h3 className="vt-date">{mode==="Деньги"&&!d?"Без срока расчёта":calendar(d)} <span>{d.slice(0,4)}</span></h3>}
+ {heading&&<h3 className="vt-date">{general?(d?(d<today0?"Просрочено · ":d===today0?"Сегодня · ":"Проверить · ")+calendar(d):"Без срока"):mode==="Деньги"&&!d?"Без срока расчёта":calendar(d)} <span>{d.slice(0,4)}</span></h3>}
  <article className={"vt-card "+(closed(p)?"past":overdue?"urgent":"")}>
  <div className="vt-line"><div><div className="vt-flex"><b>{p.guest}</b><span className="vt-tag">{p.group==="Наблюдение"?"Наблюдение":p.stage}</span>{p.group==="Туры"&&p.stage==="Запрос"&&<small>Дополнительно</small>}{r.changed&&<span className="vt-tag">Изменение CRM</span>}</div>
- <h4>{mode==="Деньги"?short(p.date)+" · ":""}{p.title}</h4><small>{p.who}</small></div>
+ <h4>{general?(p.date?short(p.date):"Дата уточняется")+" · "+p.group+" · ":mode==="Деньги"?short(p.date)+" · ":""}{p.title}</h4><small>{p.who}</small></div>
  <div className="vt-pay"><b>{p.price}</b><span>{p.paid}</span><strong>{p.balance}</strong>{p.pay&&<small>Расчёт {short(p.pay)}</small>}</div></div>
+ {general&&<div className="vt-review"><span>{p.done.split("✦").pop()?.trim()||"Нет записи"}</span><small>{p.tasks.filter(t=>!t.ok).length} открыто · {p.stage}</small></div>}
  {signals.map(e=><div key={e.id} className="vt-alert">Telegram · {e.agent} · {e.kind} · №{e.mid}. Сверить перед закрытием.</div>)}
  {mode==="Деньги"&&<p className="vt-note">{p.partner}</p>}
- {!closed(p)&&<div className="vt-next"><b>{p.due?"К "+short(p.due):"Далее"}</b> {first(p)}</div>}
+ {!closed(p)&&<div className="vt-next"><b>{p.due?"К "+short(p.due):"Далее"}</b> {mode==="Обещания"?p.tasks.find(t=>!t.ok&&t.text.startsWith("Диалог ·"))?.text:first(p)}</div>}
  <div className="vt-flex vt-actions"><button aria-expanded={full} onClick={()=>expand(folder===r.id?"":r.id)}>{full?"Свернуть":"Действия и деньги"} · {p.tasks.filter(t=>t.ok).length}/{p.tasks.length} {full?"−":"+"}</button>{!snapshot&&<button onClick={()=>open(r)}>Изменить / платёж</button>}</div>
  {full&&<div className="vt-body"><h5>Уже сделано</h5><p>{p.done||"Нет записи"}</p>
  <h5>Действия</h5>{p.tasks.map((t,k)=><label className="vt-check" key={k}><input type="checkbox" checked={t.ok} disabled={!!snapshot||busy} onChange={()=>save({...r,data:{...p,tasks:p.tasks.map((z,j)=>j===k?{...z,ok:!z.ok}:z)}})}/><span>{t.text}</span></label>)}
