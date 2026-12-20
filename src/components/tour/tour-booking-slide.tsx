@@ -7,7 +7,7 @@ import { MinusIcon, PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BookingCalendar } from "@/components/tour/booking-calendar"
 import { GuideProfileSheet } from "@/components/tour/guide-profile-sheet"
-import { formatUsd } from "@/lib/format"
+import { formatTourTotal, formatUsd } from "@/lib/format"
 import { datesUsedByOtherItems, usePackage, type PackageItem } from "@/hooks/use-package"
 import type { TourDetail, TourGuide } from "@/lib/site-data"
 import { cn } from "@/lib/utils"
@@ -404,14 +404,14 @@ export function TourBookingSlide({
             гость сравнивает между турами), итог за группу — мельче и
             приглушённо (Виктор: "общая сумма должна быть меньше, чем сумма
             за человека" — раньше было наоборот, итог был крупным зелёным). */}
-        <div className={cn("flex items-baseline justify-between px-1", dense ? "mt-2" : "mt-3")}>
+        <div className={cn("flex flex-wrap items-baseline justify-between gap-x-2 px-1", dense ? "mt-2" : "mt-3")}>
           <div>
             <span className={cn("font-heading font-semibold text-primary", dense ? "text-xl" : "text-2xl")}>
               {formatUsd(priceAdultUsd)}
             </span>
             <span className="ml-1 text-sm text-muted-foreground">за человека</span>
           </div>
-          <div className="text-xs text-muted-foreground">Итого за {guestCount}: {formatUsd(groupTotalUsd)}</div>
+          <div className="text-xs text-muted-foreground">{formatTourTotal(priceAdultUsd, guestCount)}</div>
         </div>
 
         {/* После успешного добавления — Виктор: "не совсем понятно куда

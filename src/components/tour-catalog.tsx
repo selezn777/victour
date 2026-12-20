@@ -25,7 +25,10 @@ export function TourCatalog({ tours: allTours }: { tours: CatalogTour[] }) {
 
   const tours = allTours
     .filter((t) => tourArea(t.slug) === area)
-    .map((t) => ({ ...t, priceFromUsd: t.priceFromUsd + resortSurchargePerPersonUsd(resort, t.slug, t.priceFromGuests),
+    .map((t) => ({
+      ...t,
+      priceFromUsd: t.priceFromUsd + resortSurchargePerPersonUsd(resort, t.slug, t.priceFromGuests),
+      priceSmallUsd: t.priceSmallUsd + resortSurchargePerPersonUsd(resort, t.slug, t.priceSmallGuests),
     }))
   const storageKey = `${STORAGE_KEY}:${area}`
 

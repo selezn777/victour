@@ -13,7 +13,7 @@ import { AccountMenu } from "@/components/account-menu"
 import { BookingCalendar } from "@/components/tour/booking-calendar"
 import { isConfigured, usePackage, type PackageItem } from "@/hooks/use-package"
 import { calculatePackageTotal, calculatePrepayment } from "@/lib/pricing"
-import { formatRubFromUsd, formatUsd, formatVnd, formatVndFromUsd } from "@/lib/format"
+import { formatRubFromUsd, formatTourTotal, formatUsd, formatVnd, formatVndFromUsd } from "@/lib/format"
 import type { SiteSettings, Surcharge } from "@/lib/site-data"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -257,7 +257,7 @@ function ItemEditForm({
             <span className="ml-1 text-sm text-muted-foreground">за человека</span>
           </div>
           <div className="text-xs text-muted-foreground">
-            Итого за {guestCount}: {formatUsd(priceAdultUsd * guestCount)}
+            {formatTourTotal(priceAdultUsd, guestCount)}
           </div>
         </div>
       )}

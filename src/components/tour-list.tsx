@@ -2,7 +2,7 @@
 
 import Image from "@/components/img"
 import Link from "next/link"
-import { formatUsd } from "@/lib/format"
+import { formatTourTotal, formatUsd } from "@/lib/format"
 import type { CatalogTour } from "@/lib/site-data"
 import { RatingBadge } from "@/components/rating-badge"
 import { useResort } from "@/hooks/use-resort"
@@ -22,11 +22,11 @@ export function TourList({ tours: allTours }: { tours: CatalogTour[] }) {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-5 pb-14 sm:px-6">
       <h1 className="font-heading text-2xl font-semibold sm:text-3xl">Туры по Фукуоку</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Своя машина и гид, только ваша компания. Билеты уже в цене.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Машина и гид только для вашей компании. Расходы на них делятся между гостями. Билеты включены. Выберите число гостей в туре, чтобы узнать итоговую цену.</p>
 
       <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {tours.map((t, i) => {
-          const extra = resortSurchargePerPersonUsd(resort, t.slug, t.priceSmallGuests)
+          const perPerson = t.priceSmallUsd + resortSurchargePerPersonUsd(resort, t.slug, t.priceSmallGuests)
           return (
             <li key={t.slug}>
               <Link
@@ -59,10 +59,15 @@ export function TourList({ tours: allTours }: { tours: CatalogTour[] }) {
                     <RatingBadge rating={t.rating} count={t.reviewCount} className="mt-1 shrink-0 text-xs" />
                   </div>
                   <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{t.shortDescription}</p>
-                  <div className="mt-1.5 flex items-end justify-between gap-3">
-                    <span className="leading-tight">
-                      <b className="font-heading text-xl text-primary">{formatUsd(t.priceSmallUsd + extra)}</b>
-                      <span className="text-sm text-muted-foreground"> с чел.{t.priceSmallGuests > 1 ? `, если вас ${t.priceSmallGuests}` : ""}</span>
+                  <div className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+                    <span className="flex flex-col gap-0.5 leading-tight">
+                      <span className="whitespace-nowrap">
+                        <b className="font-heading text-xl text-primary">{formatUsd(perPerson)}</b>
+                        <span className="ml-1.5 text-sm">за человека</span>
+                      </span>
+                      {t.priceSmallGuests > 1 && (
+                        <span className="text-sm text-muted-foreground">{formatTourTotal(perPerson, t.priceSmallGuests)}</span>
+                      )}
                     </span>
                     <span className="shrink-0 text-sm font-semibold text-primary">Подробнее →</span>
                   </div>

@@ -4,6 +4,12 @@ export function formatUsd(usd: number): string {
   return `$${usd.toLocaleString("ru-RU")}`
 }
 
+export function formatTourTotal(perPerson: number, guests: number): string {
+  if (guests === 1) return `${formatUsd(perPerson)} за одного`
+  const label = guests === 2 ? "за двоих" : guests === 3 ? "за троих" : guests === 4 ? "за четверых" : `за ${guests} гостей`
+  return `${formatUsd(perPerson * guests)} ${label}`
+}
+
 export function formatVndFromUsd(usd: number, vndRate: number): string {
   return `${usdToVnd(usd, vndRate).toLocaleString("ru-RU")} ₫`
 }

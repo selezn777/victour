@@ -3,7 +3,7 @@
 import { type Ref } from "react"
 import { MessageCircleIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { formatUsd } from "@/lib/format"
+import { formatTourTotal, formatUsd } from "@/lib/format"
 
 // Сквозная нижняя плашка на странице тура — видна на ЛЮБОМ слайде колоды
 // (не только у брони, как раньше была TourStickyCta): цена за человека +
@@ -46,15 +46,16 @@ export function TourBottomBar({
     >
       {/* 15.12 Виктор: «Написать» наплывала на цену - цена слева гибкая,
           «Написать» компактной круглой иконкой, главная кнопка одна. */}
-      <div className="mx-auto flex max-w-6xl items-center gap-2.5 px-4 py-2.5">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-2 py-2.5 min-[375px]:px-4">
         <div className="min-w-0 flex-1">
-          <div className="font-heading text-xl leading-tight font-semibold text-primary">
+          <div className="font-heading text-lg leading-tight font-semibold text-primary min-[400px]:text-xl">
             {guestCount ? "" : "от "}
             {formatUsd(priceAdultUsd)}
+            <span className="ml-1 font-sans text-xs font-normal text-foreground">/ чел.</span>
           </div>
-          <div className="truncate text-xs text-muted-foreground">
-            {guestCount ? `с человека, если вас ${guestCount}` : "цена за человека"}
-          </div>
+          {guestCount && guestCount > 1 ? (
+            <div className="text-xs text-muted-foreground">{formatTourTotal(priceAdultUsd, guestCount)}</div>
+          ) : null}
         </div>
         <a
           href={WRITE_URL}
@@ -66,7 +67,7 @@ export function TourBottomBar({
         >
           <MessageCircleIcon className="size-5" />
         </a>
-        <Button type="button" size="lg" className="h-11 shrink-0 rounded-[3px] px-5" onClick={onCtaClick}>
+        <Button type="button" size="lg" className="h-11 shrink-0 rounded-[3px] px-3 min-[400px]:px-5" onClick={onCtaClick}>
           {ctaLabel}
         </Button>
       </div>

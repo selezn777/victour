@@ -4,7 +4,7 @@ import Image from "@/components/img"
 import Link from "next/link"
 import { CheckIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { formatUsd } from "@/lib/format"
+import { formatTourTotal, formatUsd } from "@/lib/format"
 import { usePackage } from "@/hooks/use-package"
 import type { CatalogTour } from "@/lib/site-data"
 import { RatingBadge } from "@/components/rating-badge"
@@ -106,9 +106,12 @@ export function TourCard({
             {tour.shortDescription}
           </p>
 
-          <div className={cn("flex items-center justify-between border-t border-white/15", fill ? "mt-1 pt-2.5" : "mt-2 pt-3")}>
-            <span className="text-base font-medium text-primary">
-              от {formatUsd(tour.priceFromUsd)} / чел
+          <div className={cn("flex flex-wrap items-center justify-between gap-2 border-t border-white/15", fill ? "mt-1 pt-2.5" : "mt-2 pt-3")}>
+            <span className="flex flex-col text-sm">
+              <b className="text-primary">{formatUsd(tour.priceSmallUsd)} за человека</b>
+              {tour.priceSmallGuests > 1 && (
+                <span className="text-xs text-white/85">{formatTourTotal(tour.priceSmallUsd, tour.priceSmallGuests)}</span>
+              )}
             </span>
             {/* Виктор: была мелкая обводка-пилюля, просил крупнее и
                 "серебристо" — заметная кнопка с нажимаемым эффектом
@@ -119,9 +122,9 @@ export function TourCard({
                 при нажатии кнопка опускается на него (как физическая). */}
             <Link
               href={`/tours/${tour.slug}`}
-              className="flex items-center gap-1.5 rounded-[3px] bg-gradient-to-b from-white to-zinc-300 px-5 py-2.5 text-base font-semibold text-zinc-900 shadow-[0_4px_0_#71717a,0_8px_16px_rgb(0_0_0/0.35)] ring-1 ring-white/70 transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-[0_0_0_#71717a,0_2px_4px_rgb(0_0_0/0.3)]"
+              className="flex items-center gap-1.5 rounded-[3px] bg-gradient-to-b from-white to-zinc-300 px-3 py-2.5 text-sm font-semibold text-zinc-900 shadow-[0_4px_0_#71717a,0_8px_16px_rgb(0_0_0/0.35)] ring-1 ring-white/70 transition-[transform,box-shadow] duration-100 active:translate-y-[4px] active:shadow-[0_0_0_#71717a,0_2px_4px_rgb(0_0_0/0.3)]"
             >
-              Программа тура
+              Подробнее
               <span aria-hidden>→</span>
             </Link>
           </div>
