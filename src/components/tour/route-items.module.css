@@ -1,0 +1,74 @@
+.stop {
+  container: stop / size;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 8px;
+  position: relative;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  padding-inline: 10px;
+}
+
+.title, .description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: 13px;
+  line-height: 17px;
+  -webkit-line-clamp: 2;
+}
+
+.description {
+  display: none;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 3px;
+  -webkit-line-clamp: 1;
+}
+
+.more {
+  display: none;
+}
+
+/* Плотность зависит от свободного места в строке после вычета шапки,
+   плашки с ценой и отступов. Полный текст доступен при открытии. */
+@container stop (height >= 62px) {
+  .description { display: -webkit-box; }
+}
+
+@container stop (height >= 68px) {
+  .title { font-size: 14px; line-height: 19px; }
+}
+
+@container stop (height >= 82px) {
+  .description { -webkit-line-clamp: 2; }
+}
+
+@container stop (height >= 100px) {
+  .description { -webkit-line-clamp: 3; }
+}
+
+@container stop (height >= 124px) {
+  .title { font-size: 16px; line-height: 21px; }
+  .description { font-size: 14px; line-height: 18px; -webkit-line-clamp: 3; }
+}
+
+@container stop (height >= 146px) {
+  .description { -webkit-line-clamp: 4; }
+}
+
+@container stop (width >= 310px) and (height >= 68px) {
+  .more { display: inline; }
+}

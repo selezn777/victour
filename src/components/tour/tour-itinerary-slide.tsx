@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { ItineraryItem } from "@/lib/site-data"
 import { splitHighlights } from "@/lib/itinerary-highlights"
 import { LocationDetailSheet } from "@/components/tour/location-detail-sheet"
+import styles from "./route-items.module.css"
 import { useVanOnRoad, VanShape } from "@/components/van-on-road"
 
 // Триггерные слова (капибары, дракон, золотая башня и т.д.) — ярким акцентным
@@ -46,25 +47,12 @@ export function TourItinerarySlide({
   dayLabel?: string
 }) {
   return (
-    // pb-[calc(...+var(--tour-bottom-bar-h))] — резервирует место под
-    // ВИДИМУЮ на этом слайде нижнюю плашку САМ слайд, а не общая высота
-    // деки (та теперь константа на всех слайдах — см. tour-page-client.tsx,
-    // use-bottom-bar-height-var.ts): Swiper никогда не пересчитывает
-    // размеры при переключении, а видимое "дёрганье" при смене слайдов
-    // (три фикса подряд не добили это через тайминг пересчёта) исключено
-    // структурно.
-    <div className="flex h-full w-full flex-col overflow-hidden px-4 pt-6 pb-[calc(1.5rem+var(--tour-bottom-bar-h))] sm:px-11 sm:pt-9">
+    <div className="flex h-full w-full flex-col overflow-hidden px-4 pt-5 pb-[calc(1rem+var(--tour-bottom-bar-h))] sm:px-11 [@media(max-height:540px)]:pt-2 [@media(max-height:540px)]:pb-[calc(0.5rem+var(--tour-bottom-bar-h))]">
       <h2 className="text-center font-heading text-2xl leading-[1.15] font-semibold sm:text-4xl">
         Маршрут{dayLabel && <span className="text-primary"> — {dayLabel}</span>}
       </h2>
 
-      {/* Виктор: внутренний скролл списка с перехватом жеста "выглядит
-          дёшево" — убрал полностью (никакого overflow/touch-хендлинга
-          здесь). Вместо этого — компактная вёрстка пунктов (см. DayList),
-          рассчитанная на то, чтобы весь маршрут помещался на экране без
-          скролла; навигация между слайдами — только штатным свайпом
-          деки, как везде. */}
-      <div className="mt-5 min-h-0 w-full flex-1 sm:mx-auto sm:max-w-2xl sm:px-4">
+      <div className="mt-4 min-h-0 w-full flex-1 sm:mx-auto sm:max-w-2xl sm:px-4 [@media(max-height:540px)]:mt-2">
         <DayList itinerary={itinerary} day={day} />
       </div>
     </div>
@@ -88,22 +76,34 @@ function DayList({ itinerary, day }: { itinerary: ItineraryItem[]; day: number }
   const dayItems = itinerary.filter((i) => i.day === day)
   const stops = itinerary.filter((i) => i.photos.length > 0)
 
-  // Виктор: у коротких маршрутов список сбивался в кучу вверху, а снизу
-  // пустовало до самой плашки с ценой — нужно, чтобы пункты равномерно
-  // распределялись по всей высоте слайда. Раньше это считалось в JS
-  // (измерение natural/available высоты через ResizeObserver) — тройная
-  // гонка с другими эффектами (высота хедера/нижней плашки, шрифты,
-  // bfcache/restore при возврате "назад") так и не была добита надёжно
-  // до конца ни одним из точечных фиксов. Убрано целиком: чистый
-  // flexbox — `<ol>` растянут на всю высоту родителя (h-full) и сам
-  // распределяет пункты через justify-between, `gap` держит минимальный
-  // отступ, если пунктов много и им не хватает места. Это пересчитывается
-  // браузером на каждом рендере/ресайзе сам по себе — никакой JS-гонки
-  // с другими эффектами в принципе не может быть.
+  // На низком экране делим длинный маршрут на части внутри дня.
+  // Измеряем постоянный контейнер вместе с навигацией, чтобы при её
+  // появлении высота не пересчитывалась циклически.
+  const areaRef = useRef<HTMLDivElement>(null)
+  const [areaHeight, setAreaHeight] = useState(0)
+  const [firstStop, setFirstStop] = useState(0)
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    if (!area) return
+    const resize = () => setAreaHeight(area.clientHeight)
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(area)
+    return () => observer.disconnect()
+  }, [])
 
-  // Виктор: системная кнопка "назад" уводила со страницы тура вместо
-  // закрытия шита с фото локации. Пока шит открыт — держим лишнюю запись
-  // в истории, чтобы "назад" её съедал и просто закрывал шит.
+  const count = dayItems.length
+  const rowHeight = 44
+  const gap = 6
+  const navHeight = 44
+  const needsPages = areaHeight > 0 && count * (rowHeight + gap) - gap > areaHeight
+  const capacity = Math.max(1, Math.floor((areaHeight - navHeight + gap) / (rowHeight + gap)))
+  const pages = needsPages ? Math.ceil(count / capacity) : 1
+  const pageSize = Math.max(1, Math.ceil(count / pages))
+  const page = Math.min(pages - 1, Math.floor(firstStop / pageSize))
+  const start = page * pageSize
+  const visible = dayItems.slice(start, start + pageSize)
+
   // Дорога: от верха через центр каждой точки к низу, между соседними
   // точками - S-изгиб то влево, то вправо (серпантин), как дорога на
   // главной. Центры меряются у уже разложенных flexbox'ом <li>.
@@ -138,8 +138,8 @@ function DayList({ itinerary, day }: { itinerary: ItineraryItem[]; day: number }
     const ro = new ResizeObserver(build)
     ro.observe(wrap)
     return () => ro.disconnect()
-  }, [dayItems.length])
-  useVanOnRoad(roadRef, vanRef, { durationMs: 7000 + dayItems.length * 1500, scale: 2, pathKey: road.d })
+  }, [visible.length])
+  useVanOnRoad(roadRef, vanRef, { durationMs: 7000 + visible.length * 1500, scale: 2, pathKey: road.d })
 
   const isOpen = openIndex != null
   useEffect(() => {
@@ -154,95 +154,78 @@ function DayList({ itinerary, day }: { itinerary: ItineraryItem[]; day: number }
 
   return (
     <>
-      {/* Виктор: список должен весь помещаться на экране без скролла —
-          компактнее цифра, плотнее отступы. Кнопка "Фото" была иконкой
-          без подписи — "непонятно, что это" — вернул текст "Подробнее" в
-          стиле общих кнопок сайта (Button variant=outline), прижата к
-          правому краю. */}
-      {/* Виктор 2026-11-06: "между разными локациями... как кнопки сделать
-          и разделение, чтобы было видно, как линиями, тык-тык-тык" —
-          каждая точка теперь карточка-кнопка (тап по всей карточке
-          открывает фото и описание), а номера соединены вертикальной
-          линией маршрута, чтобы было видно, где кончается одна точка и
-          начинается другая. Распределение по высоте — тот же flexbox
-          (justify-between), без JS. */}
-      {/* Виктор 2026-11-09: кнопки "более квадратные" (rounded-md вместо
-          rounded-xl/full), "сильно пошире, чтобы легко тыкать и читать
-          описание" - каждая карточка растягивается (grow) на свободную
-          высоту слайда: при 3 точках в дне это почти по трети экрана, и
-          описание показывается в несколько строк. Линия маршрута -
-          извилистая дорога с тем же микроавтобусом, что на главной
-          (van-on-road.tsx). Раскладка по-прежнему чистый flexbox; JS только
-          меряет центры уже разложенных пунктов, чтобы провести через них
-          декоративную дорогу (на раскладку это не влияет, гонок нет). */}
-      <div ref={wrapRef} className="relative flex h-full gap-1.5 pb-2">
-        <svg
-          aria-hidden
-          width={ROAD_COL_W}
-          height={road.h || undefined}
-          viewBox={`0 0 ${ROAD_COL_W} ${road.h || 1}`}
-          className="pointer-events-none absolute top-0 left-0 z-0 h-full text-primary"
-        >
-          {road.d && (
-            <>
-              <path ref={roadRef} d={road.d} fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="10" strokeLinecap="round" />
-              <path d={road.d} fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="5 4" />
-              <g ref={vanRef}>
-                <VanShape />
-              </g>
-            </>
-          )}
-        </svg>
-        <ol className="relative z-10 flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-2">
-          {dayItems.map((item, index) => {
-            const clickable = item.photos.length > 0
-            // Три плотности по числу точек дня: до 5 - крупные карточки с
-            // описанием в несколько строк (на низких экранах строк меньше);
-            // 6-7 - компактные, описание в одну строку; больше 7 (Далат, 10
-            // точек) - без описания (оно есть в попапе), иначе не влезает
-            // под плашку цены.
-            const n = dayItems.length
-            const dense = n > 7
-            const roomy = n <= 5
-            const clamp =
-              n <= 3
-                ? "line-clamp-4 [@media(max-height:700px)]:line-clamp-2"
-                : "line-clamp-3 [@media(max-height:700px)]:line-clamp-1"
-            return (
-              <li key={item.title} data-stop className="relative flex grow items-stretch gap-2 text-left">
-                <span className="z-10 flex shrink-0 items-center justify-center" style={{ width: ROAD_COL_W - 8 }}>
-                  <span className="flex size-6 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">
-                    {index + 1}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  disabled={!clickable}
-                  onClick={() => setOpenIndex(stops.indexOf(item))}
-                  className={`flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-card px-3 text-left ${dense ? "py-1" : roomy ? "py-2.5" : "py-1.5"} transition-colors enabled:hover:border-primary/60 enabled:active:bg-primary/10`}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className={`block leading-snug font-semibold ${roomy ? "text-sm sm:text-base" : "text-[13px] sm:text-sm"}`}>
-                      <HighlightedText text={item.title} />
+      <div ref={areaRef} className="flex h-full flex-col">
+        <div ref={wrapRef} className="relative flex min-h-0 flex-1">
+          <svg
+            aria-hidden
+            width={ROAD_COL_W}
+            height={road.h || undefined}
+            viewBox={`0 0 ${ROAD_COL_W} ${road.h || 1}`}
+            className="pointer-events-none absolute top-0 left-0 z-0 h-full text-primary"
+          >
+            {road.d && (
+              <>
+                <path ref={roadRef} d={road.d} fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="10" strokeLinecap="round" />
+                <path d={road.d} fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="5 4" />
+                <g ref={vanRef}>
+                  <VanShape />
+                </g>
+              </>
+            )}
+          </svg>
+          <ol start={start + 1} className="relative z-10 flex min-w-0 flex-1 flex-col" style={{ gap }}>
+            {visible.map((item, index) => {
+              const clickable = item.photos.length > 0
+              return (
+                <li key={start + index} data-stop className={styles.stop}>
+                  <span className="z-10 flex shrink-0 items-center justify-center" style={{ width: ROAD_COL_W - 8 }}>
+                    <span className="flex size-6 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">
+                      {start + index + 1}
                     </span>
-                    {item.description && !dense && (
-                      <span className={roomy ? `mt-1 ${clamp} text-xs leading-snug text-muted-foreground sm:text-sm` : "mt-0.5 line-clamp-1 text-[11px] leading-snug text-muted-foreground sm:text-xs"}>
-                        <HighlightedText text={item.description} />
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => setOpenIndex(stops.indexOf(item))}
+                    className={`${styles.card} rounded-md border border-border bg-card transition-colors enabled:hover:border-primary/60 enabled:active:bg-primary/10`}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className={`${styles.title} font-semibold`}>
+                        <HighlightedText text={item.title} />
+                      </span>
+                      {item.description && (
+                        <span className={`${styles.description} text-muted-foreground`}>
+                          <HighlightedText text={item.description} />
+                        </span>
+                      )}
+                    </span>
+                    {clickable && (
+                      <span className="flex shrink-0 items-center gap-0.5 rounded-md bg-primary px-2 py-1.5 text-xs font-semibold text-primary-foreground">
+                        <span className={styles.more}>Подробнее</span>
+                        <ChevronRightIcon className="size-3.5" />
                       </span>
                     )}
-                  </span>
-                  {clickable && (
-                    <span className={`flex shrink-0 items-center gap-0.5 rounded-md bg-primary text-xs font-semibold text-primary-foreground ${dense ? "px-1.5 py-1" : "px-2.5 py-1.5"}`}>
-                      {/* в плотном режиме - только стрелка, чтобы название влезало в строку */}
-                      {!dense && "Подробнее"}
-                      <ChevronRightIcon className="size-3.5" />
-                    </span>
-                  )}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+        {pages > 1 && (
+          <div className="flex shrink-0 items-end justify-center gap-4" style={{ height: navHeight }}>
+            <button type="button" className="flex h-10 w-14 items-center justify-center rounded-md bg-muted disabled:opacity-40"
+              aria-label="Предыдущие остановки" disabled={page === 0} onClick={() => setFirstStop(start - pageSize)}>
+              <ChevronLeftIcon className="size-5" />
+            </button>
+            <span className="self-center text-sm tabular-nums" aria-live="polite">
+              {start + 1}–{start + visible.length} из {count}
+            </span>
+            <button type="button" className="flex h-10 w-14 items-center justify-center rounded-md bg-muted disabled:opacity-40"
+              aria-label="Следующие остановки" disabled={page === pages - 1} onClick={() => setFirstStop(start + pageSize)}>
+              <ChevronRightIcon className="size-5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {openIndex != null && stops[openIndex] && (
