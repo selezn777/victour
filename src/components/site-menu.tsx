@@ -107,6 +107,7 @@ export function SiteMenu({
         {/* Виктор 16.12: меню на весь экран, крупные плитки друг за другом, каждая своим цветом,
             скругление максимум 3px - сразу понятно, куда нажимать */}
         <nav className="flex flex-col gap-2 px-4 pb-4">
+            <Tile href="/vip" bg="#264738" fg="#ffde93" title="VIP на Фукуоке" sub="яхта, сафари, Hilton и сопровождение" />
           <Tile href="/tours" bg="#d9a73e" fg="#2a1d05" title="Наши туры" sub="своя машина и гид, только ваша компания" />
           {(resort === "phuquoc" || !resort) && (
             <Tile href="/yacht" bg="#0e4a5c" title="🛥 Своя яхта" sub="закат, ужин и салют с моря" />

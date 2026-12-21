@@ -1,5 +1,8 @@
 "use client"
 
+import { useCookieConsent } from "@/hooks/use-cookie-consent"
+import { remember, tripSourceKey } from "@/lib/tour-source"
+import { useRef } from "react"
 import { useEffect } from "react"
 import { captureFbclid } from "@/lib/meta-click"
 
@@ -10,6 +13,16 @@ import { captureFbclid } from "@/lib/meta-click"
 const TRACKING = /^(utm_\w+|fbclid|gclid|igshid|yclid|ttclid|mc_\w+)$/i
 
 export function UrlCleaner() {
+  const [consent] = useCookieConsent()
+  const initial = useRef<URLSearchParams | null>(null)
+  useEffect(() => {
+    initial.current ??= new URLSearchParams(location.search)
+    if (consent === "accepted") remember(initial.current)
+    if (consent === "declined")
+      try {
+        sessionStorage.removeItem(tripSourceKey)
+      } catch {}
+  }, [consent])
   useEffect(() => {
     captureFbclid()
     const url = new URL(window.location.href)

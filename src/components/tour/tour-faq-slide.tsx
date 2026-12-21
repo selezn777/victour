@@ -81,9 +81,9 @@ export function TourFaqSlide({
     // pb-[calc(...+var(--tour-bottom-bar-h))] — резервирует место под
     // видимую на этом слайде нижнюю плашку сам слайд (высота деки — общая
     // константа на всех слайдах, см. tour-page-client.tsx).
-    <div className="flex h-full w-full flex-col overflow-hidden px-4 pt-6 pb-[calc(1.5rem+var(--tour-bottom-bar-h))] sm:px-11 sm:pt-9">
+    <div className="flex w-full flex-col px-4 pt-6 pb-5 sm:px-11 sm:pt-9">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-heading text-2xl leading-[1.15] font-semibold sm:text-4xl">
+        <h2 className="font-heading text-lg leading-tight font-semibold sm:text-2xl">
           Вопросы и ответы
         </h2>
         <Button variant="outline" size="sm" onClick={() => setShowForm((v) => !v)}>

@@ -3,7 +3,7 @@
 import { RatingBadge } from "@/components/rating-badge"
 import { useRef, useState } from "react"
 import { Swiper, SwiperSlide } from "swiper/react"
-import { Pagination } from "swiper/modules"
+
 import type { Swiper as SwiperType } from "swiper/types"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { TourDetail } from "@/lib/site-data"
@@ -47,7 +47,7 @@ export function TourPhotoSlide({ tour, rating }: { tour: TourDetail; rating?: { 
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden">
+    <div className="flex w-full flex-col">
       {photos.length > 0 ? (
         // Виктор: "фотки на первом слайде огромные, почти на весь экран,
         // внизу описание такое же как сейчас, чтобы не было свободного
@@ -55,15 +55,14 @@ export function TourPhotoSlide({ tour, rating }: { tour: TourDetail; rating?: { 
         // отличие от PhotoSlide на главной (advantages-section.tsx), тут
         // нет TourCtaButton под текстом, текст короче — фото стабильно
         // получает больше места, без ручной подстройки под конкретный %.
-        <div className="relative min-h-0 flex-1">
+        <div className="relative h-[clamp(185px,32svh,390px)] w-full">
           <Swiper
-            modules={[Pagination]}
-            pagination={{ clickable: true, el: ".tour-photo-slide-pagination" }}
+
             loop={photos.length > 1}
             onSwiper={(swiper: SwiperType) => (swiperRef.current = swiper)}
             onSlideChange={(swiper: SwiperType) => setActive(swiper.realIndex)}
             onClick={(swiper: SwiperType) => setLightbox(swiper.realIndex)}
-            nested
+
             className="h-full w-full cursor-zoom-in"
           >
             {photos.map((url, i) => (
@@ -103,8 +102,8 @@ export function TourPhotoSlide({ tour, rating }: { tour: TourDetail; rating?: { 
                   и счётчик лежат прямо на фото (drop-shadow вместо плашки для
                   читаемости на светлых фото). Счётчик с точками — по центру. */}
               <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] sm:bottom-6">
-                <div className="tour-photo-slide-pagination pointer-events-auto flex w-auto! items-center gap-1.5" />
-                <span className="font-mono text-xs tabular-nums text-white">
+
+                <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold tabular-nums text-white">
                   {active + 1}/{photos.length}
                 </span>
               </div>
@@ -124,24 +123,13 @@ export function TourPhotoSlide({ tour, rating }: { tour: TourDetail; rating?: { 
         />
       )}
 
-      {/* flex-1 только когда фото нет вообще (photos.length === 0) — тогда
-          текст остаётся единственным ребёнком и должен сам заполнить всю
-          высоту слайда (как раньше). Когда фото есть, весь остаток забирает
-          ОНО (см. min-h-0 flex-1 выше), текст — своего естественного
-          размера. */}
-      <div
-        className={`flex min-h-0 flex-col items-center justify-[safe_center] overflow-y-auto px-4 pt-4 pb-[calc(1.25rem+var(--tour-bottom-bar-h))] text-center sm:px-11 sm:pt-7 ${
-          photos.length === 0 ? "flex-1" : ""
-        }`}
-      >
-        <span className="text-xs font-medium tracking-widest text-primary uppercase">{tour.durationLabel}</span>
-        {rating && <RatingBadge rating={rating.rating} count={rating.count} className="mt-1.5" />}
-        <h1 className="mt-2 max-w-xl font-heading text-2xl leading-[1.15] font-semibold sm:text-4xl">
-          {tour.title}
-        </h1>
-        <p className="mt-2 max-w-xl text-base leading-snug text-muted-foreground sm:mt-3 sm:text-xl">
-          {tour.shortDescription}
-        </p>
+      <div className="mx-auto w-full max-w-2xl px-4 pt-4 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-amber-200">
+         <span>{tour.durationLabel}</span>
+         {rating&&rating.count>0&&<a href="#reviews"><RatingBadge rating={rating.rating} count={rating.count}/></a>}
+        </div>
+        <h1 className="mt-2 font-heading text-[1.38rem] leading-[1.22] font-semibold text-balance sm:text-4xl">{tour.title}</h1>
+        <p className="mt-2 leading-snug text-emerald-50/80">{tour.shortDescription}</p>
       </div>
     </div>
   )

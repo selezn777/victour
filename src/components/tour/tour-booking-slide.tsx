@@ -134,7 +134,8 @@ export function TourBookingSlide({
   const { items, addItem } = usePackage()
   const [guideId, setGuideId] = useState<string | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  const [addedToPackage, setAddedToPackage] = useState(false)
+  const [stored, setAddedToPackage] = useState(false)
+  const addedToPackage=stored && initialItem?.adults===guestCount
   const [error, setError] = useState<string | null>(null)
   const [profileGuide, setProfileGuide] = useState<{ id: string; name: string } | null>(null)
   const [profileSheetOpen, setProfileSheetOpen] = useState(false)

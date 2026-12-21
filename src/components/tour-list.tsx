@@ -21,8 +21,9 @@ export function TourList({ tours: allTours }: { tours: CatalogTour[] }) {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-5 pb-14 sm:px-6">
-      <h1 className="font-heading text-2xl font-semibold sm:text-3xl">Туры по Фукуоку</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Машина и гид только для вашей компании. Расходы на них делятся между гостями. Билеты включены. Выберите число гостей в туре, чтобы узнать итоговую цену.</p>
+      <h1 className="font-heading text-2xl font-semibold sm:text-3xl">{area==="nyachang"?"Туры из Нячанга":area==="phuquoc"?"Туры по Фукуоку":"Индивидуальные туры"}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Выберите тур и число гостей. Сразу покажем цену за всех, включённые билеты и возможные доплаты.</p>
+      {area!=="nyachang"&&<Link href="/vip" className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-amber-200/30 bg-amber-100/5 px-4 py-3 text-sm font-semibold text-amber-200">VIP на Фукуоке · Яхта, сафари, Hilton <span>↗</span></Link>}
 
       <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {tours.map((t, i) => {

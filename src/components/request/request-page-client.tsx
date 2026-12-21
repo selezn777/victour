@@ -1,4 +1,5 @@
 "use client"
+import {journey,describeJourney} from "@/lib/tour-source"
 
 import { saveTrip } from "@/lib/my-trips"
 import Link from "next/link"
@@ -499,6 +500,7 @@ export function RequestPageClient({
             visibleSurcharges.filter((x) => selectedSurcharges.has(x.code)).map((x) => `+ ${x.name}`).join("\n"),
             car.priceUsd && hasItems ? `+ Машина: ${car.label} (${carPriceNote(car)}, туров: ${items.length})` : "",
             notes.trim(),
+              describeJourney(journey()),
           ]
             .filter(Boolean)
             .join("\n") || null,

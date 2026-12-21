@@ -70,6 +70,7 @@ export type TourPricingTier = {
 }
 
 export type TourGuide = {
+  photoUrl?: string | null
   id: string
   name: string
   bio: string | null
@@ -114,7 +115,7 @@ export async function getTourPageData(slug: string): Promise<{
       .maybeSingle(),
     supabase
       .from("guides")
-      .select("id, name, bio, whatsapp, telegram, instagram, guide_availability(date, status)")
+      .select("id, name, photo_url, bio, whatsapp, telegram, instagram, guide_availability(date, status)")
       .eq("is_active", true)
       .order("sort_order", { ascending: true }),
     supabase.from("settings").select("key, value"),
@@ -193,6 +194,7 @@ export async function getTourPageData(slug: string): Promise<{
     return {
       id: g.id,
       name: g.name,
+      photoUrl:g.photo_url,
       bio: bio?.ru ?? null,
       whatsapp: g.whatsapp,
       telegram: g.telegram,
