@@ -1,5 +1,6 @@
 "use client"
 
+import { leadDue } from "@/lib/vt-focus"
 import { useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { CopyIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
@@ -106,11 +107,11 @@ function fmtDate(iso: string | null) {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
 }
 
-const isDue = (c: CrmClient) => ACTIVE.includes(c.status) && !!c.remind_on && c.remind_on <= today()
+const isDue = (c: CrmClient) => leadDue(c,today())
 
 function urgentKey(c: CrmClient): [number, string] {
   // 0 - пора написать, 1 - напомнить позже, 2 - без даты
-  if (c.remind_on && ACTIVE.includes(c.status)) return [c.remind_on <= today() ? 0 : 1, c.remind_on]
+  if (c.remind_on && ACTIVE.includes(c.status)) return [isDue(c) ? 0 : c.remind_on > today() ? 1 : 2, c.remind_on]
   return [2, ""]
 }
 
@@ -191,7 +192,7 @@ export function ClientsBoard({ clients, tourTitles }: { clients: CrmClient[]; to
       {/* Сводка одной строкой: цифры кликабельны */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-border bg-card px-4 py-3 text-sm">
         <button type="button" onClick={() => setStatus("due")} className="font-semibold text-amber-300">
-          🔔 Пора написать: <b className="text-base">{due}</b>
+          🔔 Ближайшие контакты: <b className="text-base">{due}</b>
         </button>
         <span className="text-muted-foreground">
           В работе: <b className="text-foreground">{activeCount}</b>
@@ -210,7 +211,7 @@ export function ClientsBoard({ clients, tourTitles }: { clients: CrmClient[]; to
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[repeat(3,minmax(0,220px))_1fr_auto]">
         <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Стадия" className={SELECT}>
           <option value="active">В работе ({activeCount})</option>
-          <option value="due">🔔 Пора написать ({due})</option>
+          <option value="due">🔔 Ближайшие контакты ({due})</option>
           {STATUSES.map((s) => (
             <option key={s.key} value={s.key}>
               {s.label} ({count((c) => c.status === s.key)})

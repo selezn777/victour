@@ -13,3 +13,8 @@
 .vt-queue{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.vt-plan .vt-queue button{display:grid;gap:3px;text-align:left;padding:12px;border-left:4px solid var(--sea)}.vt-plan .vt-queue button:nth-child(2){border-left-color:#de893a}.vt-queue small{font-size:13px;opacity:.9}.vt-review{margin:10px 0;padding:10px 12px;background:#edf5f2;border-radius:8px;display:grid;gap:6px}.vt-review small{color:#42665d}
 @media(max-width:600px){.vt-queue{grid-template-columns:1fr}.vt-plan .vt-queue button{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;padding:9px}.vt-queue small{font-size:12px}}
 @media print{.vt-plan button,.vt-plan .vt-nav,.vt-plan .vt-tools,.vt-plan .vt-stats,.vt-plan .vt-queue,.vt-plan .vt-names,.vt-plan .vt-risk{display:none!important}.vt-card{break-inside:avoid}}
+
+.vt-plan .vt-help{font-size:14px;line-height:1.45;margin:12px 0;color:var(--muted)}
+.vt-plan .vt-vip{background:#ffebba;color:#583a04;font-size:12px;font-weight:700;border-radius:5px;padding:4px 7px}
+.vt-plan .vt-next{font-size:15px;line-height:1.4;padding:10px 12px;margin:8px 0;border-radius:9px;background:#10685012;overflow-wrap:anywhere}
+.vt-plan .vt-card{overflow-wrap:anywhere}.vt-plan .vt-line>*{min-width:0}

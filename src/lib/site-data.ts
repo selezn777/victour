@@ -151,22 +151,24 @@ export async function getTourPageData(slug: string): Promise<{
     price_child_usd: number | null
   }[]
 
+  const evening = row.slug === "phuquoc-vecher-safari"
+  const marketPhoto = (url: string) => evening && /\/phuquoc-vecher-safari\/r2-2[1-6]\.webp(?:[?#]|$)/.test(url)
   const tour: TourDetail = {
     id: row.id,
     slug: row.slug,
     title: title.ru,
-    shortDescription: shortDescription.ru,
+    shortDescription: evening ? "Пляж морских звёзд, Grand World и вечернее сафари. Время выезда зависит от отеля и сеанса в парке." : shortDescription.ru,
     durationLabel: durationLabel.ru,
     durationDays: row.duration_days,
     isDalatTwoDay: row.is_dalat_two_day,
     heroImageUrl: row.hero_image_url,
-    galleryUrls: row.gallery_urls ?? [],
+    galleryUrls: (row.gallery_urls ?? []).filter((url: string) => !marketPhoto(url)),
     itinerary: itinerary
       .map((i) => ({
         day: i.day,
-        title: i.title.ru,
-        description: i.description.ru,
-        photos: i.photos ?? [],
+        title: evening && i.title.ru.includes("Ночной рынок") ? "Перерыв на ужин" : i.title.ru,
+        description: evening && i.title.ru.includes("Ночной рынок") ? "В Grand World оставим время поужинать перед сафари. Если захотите, заглянем на рынок." : i.description.ru,
+        photos: (i.photos ?? []).filter((url: string) => !marketPhoto(url)),
         articleSlug: i.article_slug ?? null,
       }))
       .sort((a, b) => a.day - b.day),
@@ -300,7 +302,7 @@ export async function getHomepageData(): Promise<{
       id: row.id,
       slug: row.slug,
       title: title.ru,
-      shortDescription: shortDescription.ru,
+      shortDescription: row.slug === "phuquoc-vecher-safari" ? "Пляж морских звёзд, Grand World и вечернее сафари. Время выезда зависит от отеля и сеанса в парке." : shortDescription.ru,
       durationLabel: durationLabel.ru,
       heroImageUrl: row.hero_image_url,
       priceFromUsd: cheapest?.price_adult_usd ?? 0,
