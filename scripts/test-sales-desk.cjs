@@ -8,7 +8,7 @@ function load(file,deps={}){
  new Function("exports","require",js)(out,n=>{assert.ok(deps[n],n);return deps[n]})
  return out
 }
-const {buildDesk}=load("lib/sales-desk",{"./vt-focus":load("lib/vt-focus")})
+const {buildDesk,inFocus}=load("lib/sales-desk",{"./vt-focus":load("lib/vt-focus")})
 const now=Date.parse("2027-01-01T18:00:00Z")/1000, iso=new Date(now*1000).toISOString()
 const base={now,clients:[],events:[],plan:[],site:[],signals:[],partners:[],warnings:[],
   ig:{mode:"live",progress:{dm:now,crm:now,comments:now},review:[]},tg:{healthy:true,polled:iso}}
@@ -30,6 +30,13 @@ assert.equal(desk.warnings.length,0)
 assert.equal(report({events:[{...event,stage:"answered"}],clients:[lead]}).items[0].lane,"history")
 const renewed=report({events:[{...event,stage:"answered"},{...event,ts:now,eid:"d:fresh"}],clients:[lead]})
 assert.equal(renewed.items[0].lane,"sales")
+for(const body of ["Спасибо. Понял","Деньги получили, спасибо за помощь"]){
+  assert.equal(report({events:[{...event,body}]}).items[0].lane,"history")
+}
+const booked=report({clients:[{...lead,status:"booked"}],events:[{...event,ts:now-90000,body:"Берём сафари"}]})
+assert.equal(booked.items[0].tag,"Уточнить состав брони")
+assert.ok(inFocus(booked.items[0],booked))
+assert.ok(!inFocus({...desk.items[0],day:"2027-01-06",urgent:false},desk))
 assert.notEqual(renewed.items[0].key,desk.items[1].key)
 assert.equal(report({clients:[{...lead,status:"booked",date_from:"2027-01-03"}]}).items[0].urgent,true)
 assert.equal(report({clients:[{...lead,status:"booked",date_from:"2027-01-03"}],plan:[{...trip,client_id:lead.id}]}).items.length,1)

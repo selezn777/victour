@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { ArrowUpRight, Check, ChevronDown, CircleAlert, RefreshCw, Search, Undo2 } from "lucide-react"
-import { clock, money, shortDate, type Desk, type Item, type Lane } from "@/lib/sales-desk"
+import { clock, inFocus, money, shortDate, type Desk, type Item, type Lane } from "@/lib/sales-desk"
 import "./sales-desk.css"
 
 type Filter=Lane|"now"|"checked"
@@ -90,7 +90,7 @@ export function SalesDesk(){
   const include=(t:Item,f:Filter)=>{
     if(f==="checked")return marked(t)
     if(marked(t))return false
-    if(f==="now")return t.lane==="sales"||t.urgent||t.lane==="plan"&&t.rank<=2
+    if(f==="now")return inFocus(t,data)
     return t.lane===f
   }
   const count=(f:Filter)=>data.items.filter(t=>include(t,f)).length

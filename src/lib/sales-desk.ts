@@ -30,6 +30,14 @@ export type Source = {
 }
 export type Desk = ReturnType<typeof buildDesk>
 const daySec=86400
+export function inFocus(t:Item,desk:Desk) {
+  if(t.urgent)return true
+  if(t.lane==="plan")return !!t.day&&t.day<=shift(desk.today,1)&&t.rank<=2
+  if(t.lane!=="sales")return false
+  if(t.channel==="Сайт")return true
+  if(t.tag==="Контакт по плану")return !!t.day&&t.day<=shift(desk.today,1)
+  return t.rank<=3||!!t.time&&t.time>desk.now-daySec
+}
 const sec=(t:string)=>Math.floor(Date.parse(t)/1000)||0
 const isoDay=(t:number)=>new Date((t+7*3600)*1000).toISOString().slice(0,10)
 export const shortDate=(s:string)=>s.slice(8,10)+"."+s.slice(5,7)
@@ -76,8 +84,10 @@ function classify(text:string){
   if(/цен[ауые]|стоимост|сколько|прайс|почем|на двоих|посчита|бюджет|дорого/.test(s))
     return {rank:3,tag:"Нужен расчёт",next:"Сверить дату и состав, дать итог за всех и размер аванса"}
   if(!s)return {rank:4,tag:"Вложение",next:"Посмотреть оригинал или прослушать голосовое"}
-  if(/^(?:спасибо|благодарю)[\s!.,🙏👍❤️😊]*$/u.test(s))
+  if(/^(?:спасибо|благодарю)[\s!.,🙏👍❤️😊]*(?:все\s+)?(?:понял[аи]?|ясно|хорошо|ок)?[\s!.,🙏👍❤️😊]*$/u.test(s))
     return {rank:95,tag:"Короткий ответ",next:"Проверить, если ждали подтверждения"}
+  if(/деньги получили.{0,8}спасибо/.test(s)&&!/[?]/.test(s))
+    return {rank:95,tag:"Получение подтверждено гостем",next:"Если это возврат, сверить с расчётами"}
   return {rank:5,tag:"Входящее",next:"Прочитать диалог, проверить последний ответ и продолжить"}
 }
 
@@ -119,7 +129,7 @@ export function buildDesk(src:Source) {
     const comment=pending.some(e=>e.eid.startsWith("c:"))
     const issue=pending.some(e=>e.crm==="pending"||/доставк/i.test(review.get(e.eid)||""))
     const recent=classify(last.body||"")
-    const intent=recent.rank===98?recent:classify(text)
+    const intent=recent.rank===98||recent.rank===95&&pending.length===1?recent:classify(text)
     let {tag,next,rank}=intent
     const showAnswered=!pending.length
     if(showAnswered){answered++;tag="Ответ учтён";next="Проверить при следующем сообщении";rank=99}
@@ -130,17 +140,26 @@ export function buildDesk(src:Source) {
       if(comment&&rank>3){tag="Комментарий";next="Сверить публичный ответ и Direct перед продолжением";rank=5}
       if(pending.some(e=>!e.body)&&rank>3){tag="Есть вложение";next="Проверить оригинал перед ответом";rank=4}
       if(client?.status==="lost"&&rank>0){next="Карточка закрыта. Проверить, есть ли новый запрос";rank=6}
+      if(client?.status==="booked"&&rank>0){
+        tag=rank===2?"Уточнить состав брони":"Действующий гость"
+        next="Сверить последний выбор с планом и ответами в других каналах"
+        rank=Math.min(rank,2)
+      }
       if(matches.length>1)next="Несколько карточек. Сверить гостя до ответа"
       if(!igOK||ig?.unknown)next="Проверить последнее сообщение и доставку в Instagram"
     }
     if(comment)comments++
     if(rank<90)open++
     const source=last.eid.startsWith("c:")?"Комментарий":"Direct"
+    const linked=client?src.plan.filter(r=>r.client_id===client.id&&!historic(r.data,today)&&r.data.date).sort((a,b)=>a.data.date.localeCompare(b.data.date)):[]
+    const outside=!showAnswered&&last.ts<=now-daySec
+    if(outside&&rank<90)next="Старше суток. "+next
     items.push({key:"ig-"+latest.eid+"-"+last.eid+"-"+last.stage,lane:rank>=90?"history":"sales",
       channel:"Instagram",rank,tag,next,urgent:rank===0,name:clean(client?.name||n&&"@"+n||"Гость Instagram",60),
       text:source+" · "+(clean(last.body)||"Вложение или сообщение без текста"),time:last.ts,
       client:client?.id,chat:rank===98?undefined:contact("instagram",n),
-      details:[...context(client),...events.slice(-5).map(e=>shortDate(isoDay(e.ts))+" "+clock(e.ts)+" · "+
+      details:[...context(client),...linked.map(r=>shortDate(r.data.date)+" · "+clean(r.data.title,100)+" · "+clean(action(r.data),145)),
+        ...events.slice(-6).map(e=>shortDate(isoDay(e.ts))+" "+clock(e.ts)+" · "+
         (e.eid.startsWith("c:")?"Комментарий":"Direct")+" · "+(clean(e.body)||"Вложение")+
         (e.stage==="answered"?" · ответ учтён":""))]})
   }
@@ -206,7 +225,7 @@ export function buildDesk(src:Source) {
   const threads=new Map<string,Signal[]>()
   for(const e of src.signals){
     if(sec(e.at_time)<now-daySec*2||!e.agent)continue
-    const key=JSON.stringify([e.agent,e.topic||"",e.day_hint||""])
+    const key=JSON.stringify([e.agent,e.topic||"",e.day_hint||isoDay(sec(e.at_time))])
     threads.set(key,[...(threads.get(key)||[]),e])
   }
   for(const events of threads.values()){
@@ -218,7 +237,8 @@ export function buildDesk(src:Source) {
       text:[clean(last.topic)||"Без привязки к туру",clean(last.day_hint),events.length+" сообщ."].filter(Boolean).join(" · "),
       next:"Сверить с конкретной бронью в Telegram",details:["Группировка по теме и дате. Подтверждение вручную.",...log]})
   }
-  items.sort((a,b)=>a.rank-b.rank||(a.day||"9999").localeCompare(b.day||"9999")||(b.time||0)-(a.time||0))
+  items.sort((a,b)=>Number(!!b.urgent)-Number(!!a.urgent)||a.rank-b.rank||
+    (a.day||"9999").localeCompare(b.day||"9999")||(b.time||0)-(a.time||0))
   return {items,warnings:[...new Set(warnings)],now,today,end,igOK,tgOK,rub,usd,collections,unassigned,unassignedRub,unassignedUsd,answered,open,comments,
     igAt:ig?.progress.dm||0,tgAt:tg?.polled?sec(tg.polled):0}
 }
