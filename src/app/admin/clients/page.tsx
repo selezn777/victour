@@ -3,7 +3,8 @@ import type { Metadata } from "next"
 import { createClient } from "@/lib/supabase/server"
 import { SignOutButton } from "@/components/sign-out-button"
 import { AdminNav } from "@/components/admin/admin-nav"
-import { ClientsBoard, type CrmClient } from "@/components/admin/clients-board"
+import { ClientCard, ClientsBoard, type CrmClient } from "@/components/admin/clients-board"
+import Link from "next/link"
 import { ParkBookingsBoard, type ParkRow } from "@/components/admin/park-bookings-board"
 import { MarmorisBoard } from "@/components/admin/marmoris-board"
 import { PrepBoard } from "@/components/admin/prep-board"
@@ -17,9 +18,9 @@ export const metadata: Metadata = {
 export default async function AdminClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>
+  searchParams: Promise<{ tab?: string; card?: string }>
 }) {
-  const { tab } = await searchParams
+  const { tab,card } = await searchParams
   const focus = !tab || tab === "focus"
   const tickets = tab === "tickets"
   const marmoris = tab === "marmoris"
@@ -35,6 +36,7 @@ export default async function AdminClientsPage({
     typeof t.title === "string" ? t.title : ((t.title as { ru?: string } | null)?.ru ?? ""),
   )
   const quotes = ((data ?? []) as CrmClient[]).filter((c) => c.note?.startsWith("VTQ-"))
+  const selected = tab==="leads" && card ? ((data??[]) as CrmClient[]).find(c=>c.id===card) : null
   const { data: orders } = focus
     ? await supabase
         .from("bookings")
@@ -122,6 +124,14 @@ export default async function AdminClientsPage({
         <p className="mt-6 rounded-xl border border-destructive/40 p-4 text-sm text-destructive">
           Не удалось загрузить клиентов: {error.message}
         </p>
+      ) : tab==="leads" && card ? (
+        <section className="mt-6 space-y-4">
+          <div className="flex flex-wrap gap-5 text-sm font-semibold underline">
+            <Link href="/admin/sales">← К продажам</Link>
+            <Link href="/admin/clients?tab=leads">Все карточки</Link>
+          </div>
+          {selected ? <ClientCard c={selected} tourTitles={[...new Set(titles.filter(Boolean))]} /> : <p>Карточка не найдена. Обновите список продаж.</p>}
+        </section>
       ) : focus ? (
         <TripPlan clients={(data as CrmClient[]) ?? []} />
       ) : pay ? (

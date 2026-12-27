@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 // с квадратными скруглениями как на сайте.
 const TABS = [
   { href: "/admin/clients", label: "Туры и обязательства" },
+  { href: "/admin/sales", label: "Продажи и переписки" },
   { href: "/admin/clients?tab=leads", label: "CRM: лиды и фаст-трек" },
   { href: "/admin/clients?tab=tickets", label: "Билеты в парки" },
   { href: "/admin/clients?tab=pay", label: "Оплаты" },
