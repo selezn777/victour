@@ -4,6 +4,7 @@ import Image from "@/components/img"
 import { MessageCircleIcon } from "lucide-react"
 import { TourBody } from "./tour-body"
 import { victorChat } from "@/lib/tour-source"
+import { southSlug } from "@/lib/south"
 import { sendGAEvent } from "@next/third-parties/google"
 import { useCookieConsent } from "@/hooks/use-cookie-consent"
 
@@ -90,6 +91,12 @@ export function TourPageClient({
         <div className="mx-auto max-w-3xl pb-10">
           <TourPhotoSlide tour={tour} rating={rating} />
           <div className="mx-auto max-w-2xl px-4">
+            {(tour.slug===southSlug.bavaria||tour.slug===southSlug.hilton)&&(
+              <a href={`/south?seat=${tour.slug===southSlug.hilton?"balcony":"standard"}&n=${guestCount}`} className="mb-4 block rounded-2xl border border-amber-200/40 bg-amber-100 p-4 text-emerald-950">
+                <b className="block text-lg">Собрать свой день на юге →</b>
+                <span className="text-sm">С канаткой или без, стол у воды, балкон и быстрый проход</span>
+              </a>
+            )}
             {host && (
               <a
                 href={chat}

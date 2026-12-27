@@ -1,0 +1,702 @@
+.so {
+  --leaf: #08473f;
+  --ink: #103d36;
+  --soft: #506860;
+  --line: #d4e0d9;
+  --accent: #047960;
+  color: var(--ink);
+  background: #f4f5ee;
+  font:
+    16px/1.52 var(--font-inter, Arial),
+    Arial,
+    sans-serif;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.so * {
+  box-sizing: border-box;
+}
+.so :is(h1, h2, small, p, ol, li, fieldset, ul) {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.so :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.so button {
+  background: none;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.so a {
+  color: inherit;
+}
+.so a:focus-visible,
+.so button:focus-visible,
+.so summary:focus-visible {
+  outline: 3px solid #eb9249;
+  outline-offset: 3px;
+}
+.so button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.so svg {
+  flex-shrink: 0;
+}
+.so strong,
+.so b {
+  font-weight: 700;
+}
+.so-wrap {
+  max-width: 1152px;
+  margin: auto;
+  padding: 20px 24px 48px;
+}
+.so-brand,
+.so-hero a,
+.so-icons,
+.so-icons span,
+.so-bill > div,
+.so-count,
+.so-count > div,
+.so-tools,
+.so-tools button,
+.so-action,
+.so-return,
+.so-bottom a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.so-brand,
+.so-bill > div,
+.so-count {
+  justify-content: space-between;
+}
+.so-brand {
+  padding: 0 2px 19px;
+  font-size: 13px;
+}
+.so-brand strong {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.so-hero {
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(90deg, rgba(2, 33, 30, 0.9), rgba(7, 30, 27, 0.55) 40%, transparent 85%),
+    url(/south/bay.jpg) center 53% / cover;
+  border-radius: 26px;
+  color: white;
+  padding: 44px 5%;
+}
+.so-hero > div {
+  max-width: 465px;
+}
+.so .so-kicker {
+  font-weight: 750;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #ace6cd;
+}
+.so h1,
+.so h2 {
+  font-family: var(--font-unbounded, Arial), Arial, sans-serif;
+  line-height: 1.16;
+  font-weight: 670;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.so h1 {
+  font-size: clamp(34px, 4.4vw, 55px);
+  margin: 14px 0 16px;
+}
+.so-hero a {
+  margin-top: 23px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 50px;
+  padding: 11px 18px;
+  background: #ffdb88;
+  color: #183f2e;
+  width: fit-content;
+}
+.so-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(330px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.so-steps,
+.so fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.so section,
+.so-summary {
+  background: white;
+  border-radius: 22px;
+  border: 1px solid #dce6df;
+  padding: clamp(18px, 2.5vw, 30px);
+  scroll-margin-block: 86px;
+}
+.so h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: clamp(20px, 2.1vw, 25px);
+  margin-bottom: 19px;
+}
+.so h2 span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font:
+    700 13px Arial,
+    sans-serif;
+  letter-spacing: 0;
+  color: #047760;
+  background: #e6f4eb;
+  border-radius: 100%;
+  width: 33px;
+  height: 33px;
+}
+.so .so-option {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  margin-top: 10px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.so-option > svg {
+  color: var(--accent);
+  width: 25px;
+  height: 25px;
+}
+.so-option > span {
+  flex: 1;
+  min-width: 0;
+}
+.so-option > span > span,
+.so small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.so-option > span > span {
+  margin-top: 2px;
+}
+.so-option b {
+  font-size: 13px;
+  color: var(--accent);
+}
+.so-option i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  border: 1px solid #b2c9bf;
+}
+.so .so-option[aria-pressed="true"] {
+  background: #f0faf3;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.so-option[aria-pressed="true"] i {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.so .so-tip {
+  font-size: 14px;
+  margin-top: 14px;
+  border-radius: 11px;
+  padding: 12px 15px;
+  background: #fcf5e5;
+  color: #68450e;
+}
+.so .so-review {
+  font-size: 14px;
+  background: #f2f7f3;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.so-counters,
+.so-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.so-count {
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.so-count strong {
+  min-width: 21px;
+  text-align: center;
+}
+.so-count > div {
+  gap: 5px;
+}
+.so .so-count button {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #e8f5eb;
+  color: var(--accent);
+}
+.so label {
+  font-weight: 650;
+  font-size: 14px;
+  display: block;
+  min-width: 0;
+}
+.so input:not([type="checkbox"]),
+.so select,
+.so textarea {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #bfd2c7;
+  border-radius: 11px;
+  padding: 11px 10px;
+  min-height: 48px;
+  display: block;
+  margin-top: 6px;
+  background: #fcfdfa;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 450;
+  appearance: auto;
+}
+.so input[type="date"] {
+  appearance: none;
+  text-align: left;
+}
+.so input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+.so .so-check {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  margin: 16px 0 0;
+  align-items: flex-start;
+}
+.so-check small {
+  font-weight: 450;
+}
+.so .so-check input {
+  accent-color: var(--accent);
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  margin: 1px 0;
+}
+.so-photo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 14px;
+  width: 100%;
+  min-width: 0;
+  height: clamp(140px, 25vw, 192px);
+  background-size: cover;
+  background-position: 50% 50%;
+  margin-bottom: 16px;
+}
+.so-photo span {
+  font-size: 12px;
+  color: white;
+  background: #052c25dc;
+  border-radius: 20px;
+  padding: 5px 11px;
+  margin: 12px;
+}
+.so [data-scene="cable"] {
+  background-image: url(/south/cable.jpg);
+}
+.so [data-scene="sunset"] {
+  background-image: url(/south/sunset.jpg);
+}
+.so [data-scene="show"] {
+  background-image: url(/south/show.jpg);
+}
+.so [data-scene="bay"] {
+  background-image: url(/south/bay.jpg);
+}
+.so li {
+  list-style: none;
+  font-size: 15px;
+}
+.so ol li {
+  display: grid;
+  grid-template-columns: 64px auto;
+}
+.so time {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+  padding-top: 2px;
+}
+.so ol li div {
+  position: relative;
+  padding: 0 0 20px 17px;
+  border-left: 1px solid #a3c8b7;
+}
+.so ol li:last-child div {
+  border-color: transparent;
+}
+.so ol li div:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  position: absolute;
+  left: -5px;
+  top: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.so ol p {
+  color: var(--soft);
+  font-size: 14px;
+  margin-top: 3px;
+}
+.so .so-why {
+  background: var(--leaf);
+  color: white;
+}
+.so .so-why p,
+.so .so-why li {
+  color: #eaf4ed;
+}
+.so .so-why li {
+  padding-top: 13px;
+  margin-top: 13px;
+  border-top: 1px solid #ffffff33;
+}
+.so .so-why b {
+  color: #ffdf96;
+}
+.so aside {
+  min-width: 0;
+  scroll-margin: 90px;
+  position: sticky;
+  top: 84px;
+}
+@media (min-width: 881px) {
+  .so aside {
+    max-height: calc(100dvh - 98px);
+    overflow-y: auto;
+    border-radius: 22px;
+    scrollbar-width: thin;
+  }
+}
+.so-summary {
+  padding: 23px;
+}
+.so-summary .so-kicker {
+  color: var(--accent);
+  margin-bottom: 11px;
+}
+.so-summary h2 {
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+.so-summary p {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.so-icons {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+}
+.so-icons span {
+  gap: 5px;
+}
+.so-bill {
+  margin: 15px 0;
+  border-block: 1px dashed #b0c9bb;
+  padding: 14px 0;
+  display: grid;
+  gap: 9px;
+}
+.so-bill > div {
+  font-size: 14px;
+  align-items: baseline;
+}
+.so-bill b {
+  white-space: nowrap;
+}
+.so-total strong {
+  line-height: 1.2;
+  font-size: 25px;
+  color: var(--accent);
+  letter-spacing: -0.04em;
+  text-align: right;
+}
+.so details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+  margin: 14px 0;
+}
+.so summary {
+  list-style: revert;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: bold;
+}
+.so details p {
+  margin: 10px 0 0;
+}
+.so form .so-check {
+  font-weight: 400;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.so a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.so .so-action,
+.so .so-bottom a,
+.so .so-hero a {
+  text-decoration: none;
+}
+.so .so-action {
+  justify-content: center;
+  border-radius: 13px;
+  padding: 14px 8px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  width: 100%;
+}
+.so-tools {
+  margin-block: 12px 7px;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  justify-content: space-between;
+}
+.so .so-tools button,
+.so .so-return {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 40px;
+}
+.so .so-return {
+  justify-content: center;
+  text-decoration: none;
+}
+.so .so-foot {
+  color: #53665f;
+  font-size: 14px;
+  margin: 22px 4px 0;
+  line-height: 1.65;
+}
+.so .so-foot a {
+  font-weight: 650;
+}
+.so-bottom {
+  display: none;
+}
+@media (max-width: 880px) {
+  .so-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .so aside {
+    position: static;
+  }
+  .so-page,
+  .so {
+    height: 100dvh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .so-page > header {
+    flex-shrink: 0;
+  }
+  .so-page .so {
+    height: auto;
+    flex: 1;
+  }
+  .so-wrap {
+    max-width: 710px;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-padding-block: 12px;
+    padding: 12px 12px 20px;
+  }
+  .so-bottom {
+    display: flex;
+    flex-shrink: 0;
+    max-width: 710px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 9px 12px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid #c6d8ce;
+    gap: 8px;
+  }
+  .so .so-bottom a {
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 680;
+    color: var(--leaf);
+    border: 1px solid var(--leaf);
+    min-height: 48px;
+    flex: 1;
+    gap: 6px;
+    text-align: center;
+    padding-inline: 5px;
+  }
+  .so .so-bottom a:last-child {
+    flex: 1.2;
+    color: white;
+    background: var(--leaf);
+  }
+  .so-brand {
+    padding: 3px 5px 13px;
+  }
+  .so-hero {
+    padding: 31px 22px;
+    border-radius: 20px;
+  }
+  .so-hero p {
+    font-size: 15px;
+  }
+  .so section,
+  .so-summary {
+    padding: 18px;
+  }
+  .so h2 {
+    font-size: 20px;
+  }
+  .so [id],
+  .so :is(input, button, select, textarea) {
+    scroll-margin-block: 8px;
+  }
+}
+@media (max-width: 510px) {
+  .so-brand span {
+    font-size: 11px;
+  }
+  .so .so-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .so .so-option {
+    gap: 10px;
+    padding: 13px 11px;
+  }
+  .so-option > svg {
+    width: 21px;
+  }
+  .so-option strong {
+    font-size: 15px;
+  }
+  .so-hero {
+    background-image: linear-gradient(90deg, #002f2be8, #00282560), url(/south/bay.jpg);
+  }
+  .so .so-count {
+    display: grid;
+  }
+  .so-summary,
+  .so section {
+    padding: 16px;
+  }
+  .so section h2 {
+    gap: 8px;
+    font-size: 19px;
+  }
+}
+@media (max-width: 359px) {
+  .so-option > svg,
+  .so-bottom svg {
+    display: none;
+  }
+  .so .so-bottom a {
+    font-size: 13px;
+  }
+  .so .so-hero {
+    padding: 22px 16px;
+  }
+  .so h1 {
+    font-size: 29px;
+  }
+  .so .so-count button {
+    width: 34px;
+    height: 36px;
+  }
+  .so-counters {
+    gap: 8px;
+  }
+}
+@media print {
+  .so-page,
+  .so,
+  .so-wrap {
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+  body:has(.so) header,
+  .so :is(.so-hero, fieldset, form, .so-tools, .so-return, .so-bottom, .so-why, .so-photo, .so-foot, textarea) {
+    display: none !important;
+  }
+  .so,
+  .so .so-grid,
+  .so .so-steps,
+  .so aside {
+    display: block;
+    position: static;
+    overflow: visible;
+    max-height: none;
+    background: white;
+  }
+  .so-wrap,
+  .so section,
+  .so-summary {
+    padding: 0;
+    border: none;
+  }
+  .so li,
+  .so .so-bill {
+    break-inside: avoid;
+  }
+  .so-summary {
+    margin-top: 15px;
+  }
+}
